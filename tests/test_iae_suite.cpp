@@ -968,3 +968,105 @@ TEST_CASE("28. Degenerate parallel listener forward/up vectors stay orthonormal 
   REQUIRE(std::isfinite(ev2.azimuth_rad));
   REQUIRE(std::isfinite(ev2.elevation_rad));
 }
+
+TEST_CASE("29. Type-mismatched profile and save-state JSON return false without throwing", "[audit-r4][json]") {
+  const std::string bad_types_profile = R"({
+    "schema_version": 1,
+    "profile_id": "bad_types",
+    "engine_archetype": "diesel",
+    "locomotion_archetype": "tracked",
+    "engine": {
+      "cylinders": "twelve",
+      "idle_rpm": 600,
+      "max_rpm": 2200,
+      "base_gain_db": 0.0,
+      "harmonic_weights": ["oops", 1, 1, 1, 1, 1]
+    }
+  })";
+  iae::vehicles::VehicleSoundProfile prof{};
+  std::string err;
+  REQUIRE_NOTHROW(iae::vehicles::parse_and_validate_vehicle_profile_json(bad_types_profile, prof, &err));
+  REQUIRE_FALSE(iae::vehicles::parse_and_validate_vehicle_profile_json(bad_types_profile, prof, &err));
+  REQUIRE_FALSE(err.empty());
+
+  iae::AudioEngine eng;
+  iae::EngineConfig cfg{};
+  cfg.backend = iae::core::DeviceBackend::Offline;
+  REQUIRE(eng.initialize(cfg));
+  nlohmann::json bad_save = {
+      {"contract_version", 1},
+      {"vehicles", {{{"entity_id", 1}, {"rpm", "not_a_number"}}}}
+  };
+  REQUIRE_NOTHROW(eng.restore_state_json(bad_save));
+  REQUIRE_FALSE(eng.restore_state_json(bad_save));
+}
+
+TEST_CASE("30. Save/Load preserves distant virtual vehicles and restored vehicle profile_id across re-promotion", "[audit-r4][saveload]") {
+  iae::AudioEngine eng1;
+  iae::EngineConfig cfg{};
+  cfg.backend = iae::core::DeviceBackend::Offline;
+  REQUIRE(eng1.initialize(cfg));
+
+  // Spawn 1 nearby vehicle (entity 10) and 1 distant virtualized vehicle (entity 20 at 600m)
+  iae::AudioEvent near_sp{};
+  near_sp.sequence_id = 1; near_sp.type = iae::AudioEventType::EntitySpawned;
+  near_sp.entity_id = 10; near_sp.position = {10.0f, 0.0f, 0.0f}; near_sp.flags = 1;
+  iae::set_event_profile(near_sp, "wheeled_recon_6cyl");
+  eng1.push_event(near_sp);
+
+  iae::AudioEvent far_sp{};
+  far_sp.sequence_id = 2; far_sp.type = iae::AudioEventType::EntitySpawned;
+  far_sp.entity_id = 20; far_sp.position = {600.0f, 0.0f, 0.0f}; far_sp.flags = 1;
+  iae::set_event_profile(far_sp, "heavy_tracked_v12");
+  eng1.push_event(far_sp);
+
+  (void)render_seconds(eng1, 0.1);
+  const auto saved = eng1.serialize_state_json();
+  REQUIRE(saved["vehicles"].size() == 1);
+  REQUIRE(saved["virtual_vehicles"].size() == 1);
+
+  // Restore into fresh engine -> fly camera to 600m (entity 10 recycles, entity 20 promotes!)
+  iae::AudioEngine eng2;
+  REQUIRE(eng2.initialize(cfg));
+  REQUIRE(eng2.restore_state_json(saved));
+
+  iae::AudioEvent fly_far{};
+  fly_far.sequence_id = 3; fly_far.type = iae::AudioEventType::ListenerChanged;
+  fly_far.position = {595.0f, 3.0f, 0.0f}; fly_far.forward = {1.0f, 0.0f, 0.0f};
+  eng2.push_event(fly_far);
+  (void)render_seconds(eng2, 0.45);
+
+  const auto mid = eng2.serialize_state_json();
+  REQUIRE(mid["vehicles"].size() == 1);
+  REQUIRE(mid["vehicles"][0]["entity_id"] == 20);
+  REQUIRE(mid["vehicles"][0]["profile_id"] == "heavy_tracked_v12");
+
+  // Fly camera back to origin -> entity 10 MUST re-promote with its original wheeled_recon_6cyl profile!
+  iae::AudioEvent fly_back = fly_far;
+  fly_back.sequence_id = 4; fly_back.position = {0.0f, 3.0f, 0.0f};
+  eng2.push_event(fly_back);
+  (void)render_seconds(eng2, 0.45);
+
+  const auto back = eng2.serialize_state_json();
+  REQUIRE(back["vehicles"].size() == 1);
+  REQUIRE(back["vehicles"][0]["entity_id"] == 10);
+  REQUIRE(back["vehicles"][0]["profile_id"] == "wheeled_recon_6cyl");
+}
+
+TEST_CASE("31. Save/Load round-trips bus EQ shelves and reverb send levels", "[audit-r4][mixer]") {
+  iae::AudioEngine eng1;
+  iae::EngineConfig cfg{};
+  cfg.backend = iae::core::DeviceBackend::Offline;
+  REQUIRE(eng1.initialize(cfg));
+  eng1.mixer().set_bus_eq(iae::BusId::Master, 4.5f, -7.0f);
+  eng1.mixer().set_bus_reverb_send(iae::BusId::Explosions, 0.82f);
+
+  const auto saved = eng1.serialize_state_json();
+  iae::AudioEngine eng2;
+  REQUIRE(eng2.initialize(cfg));
+  REQUIRE(eng2.restore_state_json(saved));
+
+  REQUIRE(eng2.mixer().bus_config(iae::BusId::Master).low_shelf_db == Approx(4.5f));
+  REQUIRE(eng2.mixer().bus_config(iae::BusId::Master).high_shelf_db == Approx(-7.0f));
+  REQUIRE(eng2.mixer().bus_config(iae::BusId::Explosions).reverb_send == Approx(0.82f));
+}

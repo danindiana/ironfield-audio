@@ -845,7 +845,12 @@ nlohmann::json AudioEngine::serialize_state_json() const {
   nlohmann::json buses = nlohmann::json::array();
   for (size_t i = 0; i < kBusCount; ++i) {
     const auto& b = mixer_.bus_config(static_cast<BusId>(i));
-    buses.push_back({{"id", i}, {"gain", b.gain_linear}, {"muted", b.muted}});
+    buses.push_back({{"id", i},
+                     {"gain", b.gain_linear},
+                     {"muted", b.muted},
+                     {"low_shelf_db", b.low_shelf_db},
+                     {"high_shelf_db", b.high_shelf_db},
+                     {"reverb_send", b.reverb_send}});
   }
   j["buses"] = buses;
 
@@ -863,6 +868,28 @@ nlohmann::json AudioEngine::serialize_state_json() const {
                     {"terrain", static_cast<int>(s.terrain)}});
   }
   j["vehicles"] = vehs;
+
+  // Also persist distant virtualized vehicles (without physical slots) so full battlefield restores!
+  nlohmann::json virt_vehs = nlohmann::json::array();
+  for (const auto& vs : virtualizer_.sources()) {
+    if (!vs.active || vs.category != spatial::SourceCategory::Vehicle || !vs.profile_id[0]) {
+      continue;
+    }
+    bool has_physical = false;
+    for (const auto& slot : vehicle_slots_) {
+      if (slot.voice.active() && slot.voice.entity_id() == vs.entity_id) {
+        has_physical = true;
+        break;
+      }
+    }
+    if (!has_physical) {
+      virt_vehs.push_back({{"entity_id", vs.entity_id},
+                           {"profile_id", std::string(vs.profile_id, ::strnlen(vs.profile_id, sizeof(vs.profile_id)))},
+                           {"pos", {vs.position.x, vs.position.y, vs.position.z}},
+                           {"engine_running", vs.engine_running}});
+    }
+  }
+  j["virtual_vehicles"] = virt_vehs;
 
   nlohmann::json occs = nlohmann::json::array();
   for (const auto& o : acoustics_.occluders()) {
@@ -903,6 +930,7 @@ nlohmann::json AudioEngine::serialize_state_json() const {
 }
 
 bool AudioEngine::restore_state_json(const nlohmann::json& j) {
+  try {
   if (!j.is_object() || j.value("contract_version", 0u) != kAudioContractVersion) return false;
   sim_time_sec_ = j.value("sim_time_sec", 0.0);
   set_time_scale(j.value("time_scale", 1.0f));
@@ -956,8 +984,15 @@ bool AudioEngine::restore_state_json(const nlohmann::json& j) {
     for (const auto& b : j["buses"]) {
       const size_t id = b.value("id", size_t{999});
       if (id < kBusCount) {
-        mixer_.set_bus_gain(static_cast<BusId>(id), b.value("gain", 1.0f));
-        mixer_.set_bus_mute(static_cast<BusId>(id), b.value("muted", false));
+        const auto bid = static_cast<BusId>(id);
+        mixer_.set_bus_gain(bid, b.value("gain", 1.0f));
+        mixer_.set_bus_mute(bid, b.value("muted", false));
+        if (b.contains("low_shelf_db") || b.contains("high_shelf_db")) {
+          mixer_.set_bus_eq(bid, b.value("low_shelf_db", 0.0f), b.value("high_shelf_db", 0.0f));
+        }
+        if (b.contains("reverb_send")) {
+          mixer_.set_bus_reverb_send(bid, b.value("reverb_send", 0.15f));
+        }
       }
     }
   }
@@ -984,7 +1019,7 @@ bool AudioEngine::restore_state_json(const nlohmann::json& j) {
             std::clamp(vj.value("terrain", 0), 0, static_cast<int>(kTerrainSurfaceCount) - 1));
         v->set_snapshot(s);
       }
-      // Re-register restored vehicle in virtualizer so logical_sources & virtualization stay consistent!
+      // Re-register restored vehicle in virtualizer WITH profile_id preserved for future re-promotion!
       spatial::VirtualSourceState vs{};
       vs.entity_id = eid;
       vs.category = spatial::SourceCategory::Vehicle;
@@ -992,6 +1027,25 @@ bool AudioEngine::restore_state_json(const nlohmann::json& j) {
       vs.base_priority = 1.0f;
       vs.max_audible_dist_m = 450.0f;
       vs.activity_energy = 0.6f;
+      vs.engine_running = true;
+      copy_fixed_str(vs.profile_id, sizeof(vs.profile_id), pid.c_str());
+      virtualizer_.upsert_source(vs);
+    }
+  }
+  if (j.contains("virtual_vehicles") && j["virtual_vehicles"].is_array()) {
+    for (const auto& vv : j["virtual_vehicles"]) {
+      spatial::VirtualSourceState vs{};
+      vs.entity_id = vv.value("entity_id", 0u);
+      vs.category = spatial::SourceCategory::Vehicle;
+      if (vv.contains("pos") && vv["pos"].size() == 3) {
+        vs.position = sanitize_vec3({vv["pos"][0], vv["pos"][1], vv["pos"][2]});
+      }
+      vs.base_priority = 1.0f;
+      vs.max_audible_dist_m = 450.0f;
+      vs.activity_energy = 0.6f;
+      vs.engine_running = vv.value("engine_running", true);
+      const std::string pid = vv.value("profile_id", std::string("medium_tracked_v8"));
+      copy_fixed_str(vs.profile_id, sizeof(vs.profile_id), pid.c_str());
       virtualizer_.upsert_source(vs);
     }
   }
@@ -1048,6 +1102,9 @@ bool AudioEngine::restore_state_json(const nlohmann::json& j) {
   }
 
   return true;
+  } catch (const std::exception&) {
+    return false;
+  }
 }
 
 }  // namespace iae

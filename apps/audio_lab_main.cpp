@@ -19,8 +19,16 @@ int main(int argc, char** argv) {
   bool offline_audio = false;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
-    if (a == "--smoke-frames" && i + 1 < argc) smoke_frames = std::stoi(argv[++i]);
-    else if (a == "--offline") offline_audio = true;
+    if (a == "--smoke-frames" && i + 1 < argc) {
+      try {
+        smoke_frames = std::max(1, std::stoi(argv[++i]));
+      } catch (const std::exception&) {
+        std::cerr << "Invalid --smoke-frames value\n";
+        return 1;
+      }
+    } else if (a == "--offline") {
+      offline_audio = true;
+    }
   }
 
   if (!SDL_Init(SDL_INIT_VIDEO)) {
@@ -40,6 +48,12 @@ int main(int argc, char** argv) {
     return 1;
   }
   SDL_GLContext gl_ctx = SDL_GL_CreateContext(window);
+  if (!gl_ctx) {
+    std::cerr << "SDL_GL_CreateContext failed: " << SDL_GetError() << "\n";
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+    return 1;
+  }
   SDL_GL_MakeCurrent(window, gl_ctx);
   SDL_GL_SetSwapInterval(1);
 
@@ -122,6 +136,10 @@ int main(int argc, char** argv) {
   std::array<std::complex<float>, iae::AudioEngine::kWaveformScopeSize> fft_scratch{};
   std::array<float, 512> offline_sink{};
 
+  int last_soundscape_sent = -1;
+  bool prev_turret_moving = false;
+  bool prev_elev_moving = false;
+
   bool running = true;
   int frame_count = 0;
   while (running) {
@@ -167,22 +185,31 @@ int main(int argc, char** argv) {
       tr.f4 = rain_intensity;
       engine.push_event(tr);
 
-      iae::AudioEvent at{};
-      at.sequence_id = ++seq;
-      at.type = (std::fabs(turret_speed) > 0.01f) ? iae::AudioEventType::ArticulationStarted
-                                                  : iae::AudioEventType::ArticulationStopped;
-      at.entity_id = 1;
-      at.i0 = static_cast<int32_t>(iae::ArticulationKind::TurretSlew);
-      at.f2 = turret_speed;
-      engine.push_event(at);
+      const bool turret_moving = std::fabs(turret_speed) > 0.01f;
+      if (turret_moving || prev_turret_moving) {
+        iae::AudioEvent at{};
+        at.sequence_id = ++seq;
+        at.type = turret_moving ? iae::AudioEventType::ArticulationStarted
+                                : iae::AudioEventType::ArticulationStopped;
+        at.entity_id = 1;
+        at.i0 = static_cast<int32_t>(iae::ArticulationKind::TurretSlew);
+        at.f2 = turret_speed;
+        engine.push_event(at);
+        prev_turret_moving = turret_moving;
+      }
 
-      iae::AudioEvent ae = at;
-      ae.sequence_id = ++seq;
-      ae.type = (std::fabs(elev_speed) > 0.01f) ? iae::AudioEventType::ArticulationStarted
-                                                : iae::AudioEventType::ArticulationStopped;
-      ae.i0 = static_cast<int32_t>(iae::ArticulationKind::EquipmentElevation);
-      ae.f2 = elev_speed;
-      engine.push_event(ae);
+      const bool elev_moving = std::fabs(elev_speed) > 0.01f;
+      if (elev_moving || prev_elev_moving) {
+        iae::AudioEvent ae{};
+        ae.sequence_id = ++seq;
+        ae.type = elev_moving ? iae::AudioEventType::ArticulationStarted
+                              : iae::AudioEventType::ArticulationStopped;
+        ae.entity_id = 1;
+        ae.i0 = static_cast<int32_t>(iae::ArticulationKind::EquipmentElevation);
+        ae.f2 = elev_speed;
+        engine.push_event(ae);
+        prev_elev_moving = elev_moving;
+      }
 
       const float az = listener_az_deg * iae::kPi / 180.0f;
       const float el = listener_elev_deg * iae::kPi / 180.0f;
@@ -214,7 +241,10 @@ int main(int argc, char** argv) {
     }
 
     engine.set_manual_occlusion_override(manual_occ);
-    engine.post_soundscape(static_cast<iae::SoundscapeKind>(soundscape_idx));
+    if (soundscape_idx != last_soundscape_sent) {
+      engine.post_soundscape(static_cast<iae::SoundscapeKind>(soundscape_idx));
+      last_soundscape_sent = soundscape_idx;
+    }
 
     if (offline_audio) {
       engine.render_offline_block(offline_sink.data(), 256);

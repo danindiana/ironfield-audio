@@ -86,7 +86,9 @@ AudioQualityMetrics analyze_wav(const streaming::WavData& wav, bool check_loop_s
   AudioQualityMetrics m{};
   const uint32_t frames = wav.frame_count();
   m.duration_sec = wav.duration_sec();
-  if (frames == 0 || wav.channels == 0) return m;
+  if (frames == 0 || wav.channels == 0 || wav.sample_rate < 8000 || wav.sample_rate > 192000) {
+    return m;
+  }
 
   double sum = 0.0;
   double sum_sq = 0.0;

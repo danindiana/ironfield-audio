@@ -6,17 +6,17 @@
 
 ---
 
-## 1. Automated Verification Results (Post-Round 3 Adversarial Audit)
+## 1. Automated Verification Results (Post-Round 4 Adversarial Audit)
 
 | Check | Command | Measured Result |
 |---|---|---|
-| Release Regression Suite | `./build/iae_tests` | **28 / 28 test cases passed** (`68,662` assertions) |
-| ASan + UBSan Suite | `./build-asan/iae_tests` | **28 / 28 test cases passed** (`68,662` assertions, `0` leaks, `0` UB/OOB) |
-| ThreadSanitizer (TSan) Suite | `setarch x86_64 -R ./build-tsan/iae_tests` | **28 / 28 test cases passed** (`68,662` assertions, **0 data races**) |
+| Release Regression Suite | `./build/iae_tests` | **31 / 31 test cases passed** (`68,685` assertions) |
+| ASan + UBSan Suite | `./build-asan/iae_tests` | **31 / 31 test cases passed** (`68,685` assertions, `0` leaks, `0` UB/OOB) |
+| ThreadSanitizer (TSan) Suite | `setarch x86_64 -R ./build-tsan/iae_tests` | **31 / 31 test cases passed** (`68,685` assertions, **0 data races**) |
 | Live PipeWire TSan Run | `setarch x86_64 -R ./build-tsan/iae_demo --live --duration 0.6` | **0 data races in IAE** (only 1 expected uninstrumented system `libpulsecommon-16.1.so` warning) |
 | Audio Laboratory GUI Smoke Test | `DISPLAY=:0.0 ./build/iae_audio_lab --smoke-frames 12` | **Passed** (`exit 0`, X11 + OpenGL3 + Dear ImGui + live PipeWire audio) |
-| Offline Synthetic Demo WAV | `./build/iae_demo --offline-wav reports/demo_mix.wav --duration 14.0` | **Passed** (`14.0 s`, peak `-0.91 dBFS`, RMS `-14.67 dBFS`, clipped: **NO**, avg callback `875.6 us`, max `1452.3 us` / `5333.3 us` budget = `16.42%` CPU, `0` misses) |
-| Live PipeWire Hardware Demo | `./build/iae_demo --live --duration 1.0` | **Passed** (backend: `pipewire/pulse-simple`, `161` blocks, avg callback `1085.1 us`, max `1319.7 us`, `20.34%` CPU, `0` misses, `0` underruns) |
+| Offline Synthetic Demo WAV | `./build/iae_demo --offline-wav reports/demo_mix.wav --duration 14.0` | **Passed** (`14.0 s`, peak `-0.91 dBFS`, RMS `-14.67 dBFS`, clipped: **NO**, avg callback `869.2 us`, max `1279.2 us` / `5333.3 us` budget = `16.30%` CPU, `0` misses) |
+| Live PipeWire Hardware Demo | `./build/iae_demo --live --duration 0.8` | **Passed** (backend: `pipewire/pulse-simple`, `154` blocks, avg callback `1203.9 us`, max `1418.1 us`, `22.57%` CPU, `0` misses, `0` underruns) |
 | Asset Factory (with FFTW3f 3.3.10) | `./build/iae_asset_factory --output-dir assets --report reports/asset_library_report.json` | **183 / 183 sound packages generated and QA-passed** (`0` failed) |
 | Independent Package Validator | `python3 tools/validation/validate_packages.py` | **183 / 183 packages verified** (SHA-256, WAV header, non-clipping peak, licenses, sidecars) |
 | Ironfield / IAF Interop Scan | `python3 tools/validation/scan_ironfield_interop.py` | **14 / 14 `ironfield` vehicles mapped**; **14 IAF packages scanned** with `14` audio-declaration tasks generated |
@@ -62,7 +62,17 @@
 | **IAE-R3-03** | High | `VehicleAudioVoice::reset()` did not clear its 5 biquad states on voice recycling, and envelope decays were hardcoded for 48 kHz | Added `.reset()` on all 5 vehicle biquads and converted smoothing/decay constants to sample-rate-invariant `exp(-inv_sr / tau)` |
 | **IAE-R3-04** | High | Stationary distant vehicles stayed silent when the camera flew over to them (`ListenerChanged`), and faded-out virtualized voices held physical slots indefinitely | Added O(1) `promoted_indices()` in `SourceVirtualizer`, auto-promoted vehicles on camera fly-over, and recycled physical slots after fade-out (Test 27) |
 | **IAE-R3-05** | Medium | `render_audio_block_rt()` snapped `cached_fade` to `1.0f` on promotion, bypassing `SourceVirtualizer`'s click-free fade-in ramp | Unified `slot.cached_fade = vs->fade_gain_01` for smooth click-free fades on both promotion and demotion |
-| **IAE-R3-06** | Medium | `evaluate_spatial()` could produce a degenerate basis when `listener.forward` and `listener.up` were parallel along `+Z` | Selected a guaranteed non-parallel orthogonal fallback vector when `|dot(fwd, up)| > 0.995` (Test 28) |
+| **IAE-R3-06** | Medium | `evaluate_spatial()` could form a degenerate basis when `listener.forward` and `listener.up` were parallel along `+Z` | Selected a guaranteed non-parallel orthogonal fallback vector when `|dot(fwd, up)| > 0.995` (Test 28) |
+
+### Round 4 Adversarial Audit (5 Additional Findings Resolved)
+
+| ID | Severity | Finding | Fix & Verification |
+|---|---|---|---|
+| **IAE-R4-01** | High | `parse_and_validate_vehicle_profile_json()` and `restore_state_json()` threw uncaught `nlohmann::json::type_error` on type-mismatched JSON fields | Wrapped full field extraction in `try/catch (const std::exception&)` returning `false` cleanly + sanitized `read_vec3()` (Test 29) |
+| **IAE-R4-02** | High | `restore_state_json()` omitted `profile_id` on restored `VirtualSourceState` (breaking re-promotion after recycle) and omitted distant `virtual_vehicles` | Preserved `profile_id` in virtualizer on restore + serialized/restored distant `virtual_vehicles` (Test 30) |
+| **IAE-R4-03** | Medium | Save/Load omitted per-bus EQ (`low_shelf_db`, `high_shelf_db`) and `reverb_send` | Full bus EQ & reverb-send persistence in `serialize_state_json()` / `restore_state_json()` (Test 31) |
+| **IAE-R4-04** | Medium | `audio_lab_main.cpp` lacked null `SDL_GL_CreateContext` guard, uncaught `std::stoi` guard, and spammed `ArticulationStopped`/`SoundscapeChanged` every UI frame | Added GL-context null check, safe CLI int parsing, and edge-triggered articulation/soundscape event emission |
+| **IAE-R4-05** | Low | `analyze_wav()` did not reject invalid sample rates (`< 8000` or `> 192000` Hz) | Added explicit sample-rate bounds guard to `analyze_wav()` |
 
 ---
 

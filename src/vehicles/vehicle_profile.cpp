@@ -36,20 +36,17 @@ LocomotionArchetype parse_locomotion_archetype(const std::string& s, bool& ok) {
 
 Vec3 read_vec3(const nlohmann::json& j, const char* key, Vec3 def) {
   if (!j.contains(key) || !j[key].is_array() || j[key].size() != 3) return def;
-  return {j[key][0].get<float>(), j[key][1].get<float>(), j[key][2].get<float>()};
+  if (!j[key][0].is_number() || !j[key][1].is_number() || !j[key][2].is_number()) return def;
+  return sanitize_vec3({j[key][0].get<float>(), j[key][1].get<float>(), j[key][2].get<float>()},
+                       def);
 }
 
 }  // namespace
 
 bool parse_and_validate_vehicle_profile_json(const std::string& json_text,
                                              VehicleSoundProfile& out, std::string* err) {
-  nlohmann::json j;
   try {
-    j = nlohmann::json::parse(json_text);
-  } catch (const std::exception& e) {
-    if (err) *err = std::string("JSON parse error: ") + e.what();
-    return false;
-  }
+  nlohmann::json j = nlohmann::json::parse(json_text);
 
   if (!j.is_object()) {
     if (err) *err = "Root must be a JSON object";
@@ -170,6 +167,10 @@ bool parse_and_validate_vehicle_profile_json(const std::string& json_text,
 
   out = std::move(p);
   return true;
+  } catch (const std::exception& e) {
+    if (err) *err = std::string("JSON validation/type error: ") + e.what();
+    return false;
+  }
 }
 
 VehicleProfileRegistry::VehicleProfileRegistry() { register_defaults(); }
