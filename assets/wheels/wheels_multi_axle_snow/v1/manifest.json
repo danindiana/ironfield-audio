@@ -1,0 +1,27 @@
+{
+  "category": "wheels",
+  "channels": 1,
+  "files": [
+    {
+      "duration_sec": 0.5166666666666667,
+      "loop_end_frame": 24799,
+      "loop_start_frame": 0,
+      "loopable": true,
+      "lufs_approx": -16.806997299194336,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/wheel_loop.wav",
+      "rms_dbfs": -12.230823516845703,
+      "role": "wheel_loop",
+      "runtime_path": "runtime/wheel_loop.wav",
+      "sha256": "f9fc21300fcfe6b5d0c6b1b135090cc65cb12428577d47e308ffd6a869c3c3db"
+    }
+  ],
+  "license": "MIT",
+  "package_id": "wheels_multi_axle_snow",
+  "profile_path": "profile.json",
+  "provenance_path": "provenance.json",
+  "quality_report_path": "quality_report.json",
+  "sample_rate_hz": 48000,
+  "schema_version": 1,
+  "version": "v1"
+}

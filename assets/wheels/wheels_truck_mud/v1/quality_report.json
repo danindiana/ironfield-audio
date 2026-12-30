@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.006025766488164663,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -15.700623512268066,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/wheel_loop.wav",
+      "rms_dbfs": -11.694488525390625,
+      "role": "wheel_loop",
+      "spectral_centroid_hz": 7247.67578125,
+      "transient_crest_db": 9.894488334655762
+    }
+  ],
+  "package_id": "wheels_truck_mud",
+  "schema_version": 1
+}

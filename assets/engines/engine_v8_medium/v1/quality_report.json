@@ -1,0 +1,35 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.005962020717561245,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -12.636675834655762,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_idle.wav",
+      "rms_dbfs": -7.823949813842773,
+      "role": "engine_idle",
+      "spectral_centroid_hz": 1164.6309814453125,
+      "transient_crest_db": 6.02394962310791
+    },
+    {
+      "clipped": false,
+      "dc_offset": -0.00022763745801057667,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -10.816291809082031,
+      "passed": true,
+      "peak_dbfs": -1.800000786781311,
+      "relative_path": "samples/engine_load_high.wav",
+      "rms_dbfs": -10.063787460327148,
+      "role": "engine_load_high",
+      "spectral_centroid_hz": 1533.5638427734375,
+      "transient_crest_db": 8.263786315917969
+    }
+  ],
+  "package_id": "engine_v8_medium",
+  "schema_version": 1
+}

@@ -1,0 +1,6 @@
+{
+  "cylinders": 6,
+  "engine_id": "engine_diesel_torque",
+  "idle_rpm": 540.0,
+  "max_rpm": 2150.0
+}

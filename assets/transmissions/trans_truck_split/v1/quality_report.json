@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": -1.0177518561249599e-05,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -8.12287425994873,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/transmission_loop.wav",
+      "rms_dbfs": -7.603793144226074,
+      "role": "transmission_loop",
+      "spectral_centroid_hz": 733.71044921875,
+      "transient_crest_db": 5.803792953491211
+    }
+  ],
+  "package_id": "trans_truck_split",
+  "schema_version": 1
+}

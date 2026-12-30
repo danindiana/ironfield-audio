@@ -1,0 +1,1483 @@
+{
+  "category_counts": {
+    "effects": 70,
+    "engines": 13,
+    "environment": 27,
+    "explosions": 15,
+    "interface": 20,
+    "mechanical": 20,
+    "tracks": 6,
+    "transmissions": 6,
+    "wheels": 6
+  },
+  "failed_packages": 0,
+  "generator": "iae_asset_factory v0.1.0",
+  "packages": [
+    {
+      "category": "engines",
+      "file_count": 2,
+      "lufs_approx": -12.007081985473633,
+      "package_id": "engine_v12_heavy",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "engines",
+      "file_count": 2,
+      "lufs_approx": -11.545442581176758,
+      "package_id": "engine_v12_diesel",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "engines",
+      "file_count": 2,
+      "lufs_approx": -12.636675834655762,
+      "package_id": "engine_v8_medium",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "engines",
+      "file_count": 2,
+      "lufs_approx": -11.851763725280762,
+      "package_id": "engine_twin_v8_light",
+      "passed": true,
+      "peak_dbfs": -1.799999475479126
+    },
+    {
+      "category": "engines",
+      "file_count": 2,
+      "lufs_approx": -11.59835433959961,
+      "package_id": "engine_radial_fast_td",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "engines",
+      "file_count": 2,
+      "lufs_approx": -13.544808387756348,
+      "package_id": "engine_inline_light",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "engines",
+      "file_count": 2,
+      "lufs_approx": -13.899998664855957,
+      "package_id": "engine_6cyl_armored_car",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "engines",
+      "file_count": 2,
+      "lufs_approx": -17.81555938720703,
+      "package_id": "engine_4cyl_scout",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "engines",
+      "file_count": 2,
+      "lufs_approx": -15.27457046508789,
+      "package_id": "engine_halftrack_6cyl",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "engines",
+      "file_count": 2,
+      "lufs_approx": -18.26594352722168,
+      "package_id": "engine_6cyl_truck",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "engines",
+      "file_count": 2,
+      "lufs_approx": -17.569385528564453,
+      "package_id": "engine_6cyl_truck_heavy",
+      "passed": true,
+      "peak_dbfs": -1.799999475479126
+    },
+    {
+      "category": "engines",
+      "file_count": 2,
+      "lufs_approx": -16.63975715637207,
+      "package_id": "engine_diesel_torque",
+      "passed": true,
+      "peak_dbfs": -1.799999475479126
+    },
+    {
+      "category": "engines",
+      "file_count": 2,
+      "lufs_approx": -18.916719436645508,
+      "package_id": "engine_4cyl_utility",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "transmissions",
+      "file_count": 1,
+      "lufs_approx": -8.01072883605957,
+      "package_id": "trans_heavy_planetary",
+      "passed": true,
+      "peak_dbfs": -1.799999475479126
+    },
+    {
+      "category": "transmissions",
+      "file_count": 1,
+      "lufs_approx": -6.461523056030273,
+      "package_id": "trans_medium_synchro",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "transmissions",
+      "file_count": 1,
+      "lufs_approx": -6.010656356811523,
+      "package_id": "trans_light_manual",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "transmissions",
+      "file_count": 1,
+      "lufs_approx": -6.35543966293335,
+      "package_id": "trans_halftrack_dual",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "transmissions",
+      "file_count": 1,
+      "lufs_approx": -8.12287425994873,
+      "package_id": "trans_truck_split",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "transmissions",
+      "file_count": 1,
+      "lufs_approx": -8.248001098632813,
+      "package_id": "trans_engineering_hydro",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "tracks",
+      "file_count": 1,
+      "lufs_approx": -18.204805374145508,
+      "package_id": "tracks_heavy_steel",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "tracks",
+      "file_count": 1,
+      "lufs_approx": -17.202539443969727,
+      "package_id": "tracks_medium_cleat",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "tracks",
+      "file_count": 1,
+      "lufs_approx": -17.405620574951172,
+      "package_id": "tracks_light_fast",
+      "passed": true,
+      "peak_dbfs": -1.800000786781311
+    },
+    {
+      "category": "tracks",
+      "file_count": 1,
+      "lufs_approx": -18.575834274291992,
+      "package_id": "tracks_rubber_padded",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "tracks",
+      "file_count": 1,
+      "lufs_approx": -16.389514923095703,
+      "package_id": "tracks_halftrack_band",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "tracks",
+      "file_count": 1,
+      "lufs_approx": -19.060758590698242,
+      "package_id": "tracks_engineering_dozer",
+      "passed": true,
+      "peak_dbfs": -1.800000786781311
+    },
+    {
+      "category": "wheels",
+      "file_count": 1,
+      "lufs_approx": -16.006534576416016,
+      "package_id": "wheels_armored_asphalt",
+      "passed": true,
+      "peak_dbfs": -1.800000786781311
+    },
+    {
+      "category": "wheels",
+      "file_count": 1,
+      "lufs_approx": -15.087605476379395,
+      "package_id": "wheels_armored_gravel",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "wheels",
+      "file_count": 1,
+      "lufs_approx": -14.919663429260254,
+      "package_id": "wheels_truck_dirt",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "wheels",
+      "file_count": 1,
+      "lufs_approx": -15.700623512268066,
+      "package_id": "wheels_truck_mud",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "wheels",
+      "file_count": 1,
+      "lufs_approx": -15.574777603149414,
+      "package_id": "wheels_utility_cobble",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "wheels",
+      "file_count": 1,
+      "lufs_approx": -16.806997299194336,
+      "package_id": "wheels_multi_axle_snow",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -7.830277919769287,
+      "package_id": "mech_articulation_1",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -8.769003868103027,
+      "package_id": "mech_articulation_2",
+      "passed": true,
+      "peak_dbfs": -1.799999475479126
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -8.778587341308594,
+      "package_id": "mech_articulation_3",
+      "passed": true,
+      "peak_dbfs": -1.800000786781311
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -7.912035942077637,
+      "package_id": "mech_articulation_4",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -7.576394081115723,
+      "package_id": "mech_articulation_5",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -7.528125286102295,
+      "package_id": "mech_articulation_6",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -7.072206497192383,
+      "package_id": "mech_articulation_7",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -8.404296875,
+      "package_id": "mech_articulation_8",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -8.59623908996582,
+      "package_id": "mech_articulation_9",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -8.300333976745605,
+      "package_id": "mech_articulation_10",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -9.34897232055664,
+      "package_id": "mech_articulation_11",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -9.188444137573242,
+      "package_id": "mech_articulation_12",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -25.083805084228516,
+      "package_id": "mech_articulation_13",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -25.90534782409668,
+      "package_id": "mech_articulation_14",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -24.913162231445313,
+      "package_id": "mech_articulation_15",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -25.444095611572266,
+      "package_id": "mech_articulation_16",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -26.6630916595459,
+      "package_id": "mech_articulation_17",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -24.5809326171875,
+      "package_id": "mech_articulation_18",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -25.989065170288086,
+      "package_id": "mech_articulation_19",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "mechanical",
+      "file_count": 1,
+      "lufs_approx": -26.41036033630371,
+      "package_id": "mech_articulation_20",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -21.711332321166992,
+      "package_id": "discharge_profile_1",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -22.087045669555664,
+      "package_id": "discharge_profile_2",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -22.36879539489746,
+      "package_id": "discharge_profile_3",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -22.727754592895508,
+      "package_id": "discharge_profile_4",
+      "passed": true,
+      "peak_dbfs": -1.799999475479126
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -21.711334228515625,
+      "package_id": "discharge_profile_5",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -22.08702278137207,
+      "package_id": "discharge_profile_6",
+      "passed": true,
+      "peak_dbfs": -1.800000786781311
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -22.36887550354004,
+      "package_id": "discharge_profile_7",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -22.727712631225586,
+      "package_id": "discharge_profile_8",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -21.71135139465332,
+      "package_id": "discharge_profile_9",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -22.087066650390625,
+      "package_id": "discharge_profile_10",
+      "passed": true,
+      "peak_dbfs": -1.800000786781311
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -22.368803024291992,
+      "package_id": "discharge_profile_11",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -22.727750778198242,
+      "package_id": "discharge_profile_12",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -21.711353302001953,
+      "package_id": "discharge_profile_13",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -22.08705711364746,
+      "package_id": "discharge_profile_14",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -22.368860244750977,
+      "package_id": "discharge_profile_15",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -22.72776985168457,
+      "package_id": "discharge_profile_16",
+      "passed": true,
+      "peak_dbfs": -1.800000786781311
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -21.711332321166992,
+      "package_id": "discharge_profile_17",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -22.087038040161133,
+      "package_id": "discharge_profile_18",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -22.368797302246094,
+      "package_id": "discharge_profile_19",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -22.727712631225586,
+      "package_id": "discharge_profile_20",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -20.899749755859375,
+      "package_id": "impact_surface_1",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -17.285764694213867,
+      "package_id": "impact_surface_2",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -23.465715408325195,
+      "package_id": "impact_surface_3",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -23.559452056884766,
+      "package_id": "impact_surface_4",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -17.2857723236084,
+      "package_id": "impact_surface_5",
+      "passed": true,
+      "peak_dbfs": -1.799999475479126
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -19.95303726196289,
+      "package_id": "impact_surface_6",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -17.435914993286133,
+      "package_id": "impact_surface_7",
+      "passed": true,
+      "peak_dbfs": -1.800000786781311
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -20.935579299926758,
+      "package_id": "impact_surface_8",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -17.28765296936035,
+      "package_id": "impact_surface_9",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -23.427324295043945,
+      "package_id": "impact_surface_10",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -23.608434677124023,
+      "package_id": "impact_surface_11",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -17.287662506103516,
+      "package_id": "impact_surface_12",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -19.954565048217773,
+      "package_id": "impact_surface_13",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -17.42291831970215,
+      "package_id": "impact_surface_14",
+      "passed": true,
+      "peak_dbfs": -1.800000786781311
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -20.968050003051758,
+      "package_id": "impact_surface_15",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -17.283767700195313,
+      "package_id": "impact_surface_16",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -23.446517944335938,
+      "package_id": "impact_surface_17",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -23.653947830200195,
+      "package_id": "impact_surface_18",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -17.2838191986084,
+      "package_id": "impact_surface_19",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -19.953811645507813,
+      "package_id": "impact_surface_20",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -17.409093856811523,
+      "package_id": "impact_surface_21",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -20.899744033813477,
+      "package_id": "impact_surface_22",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -17.285736083984375,
+      "package_id": "impact_surface_23",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -23.465715408325195,
+      "package_id": "impact_surface_24",
+      "passed": true,
+      "peak_dbfs": -1.800000786781311
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -23.559459686279297,
+      "package_id": "impact_surface_25",
+      "passed": true,
+      "peak_dbfs": -1.800000786781311
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -17.285764694213867,
+      "package_id": "impact_surface_26",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -19.953073501586914,
+      "package_id": "impact_surface_27",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -17.43593406677246,
+      "package_id": "impact_surface_28",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -20.935579299926758,
+      "package_id": "impact_surface_29",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -17.28770637512207,
+      "package_id": "impact_surface_30",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "explosions",
+      "file_count": 1,
+      "lufs_approx": -19.667097091674805,
+      "package_id": "explosion_profile_1",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "explosions",
+      "file_count": 1,
+      "lufs_approx": -18.97127914428711,
+      "package_id": "explosion_profile_2",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "explosions",
+      "file_count": 1,
+      "lufs_approx": -18.228708267211914,
+      "package_id": "explosion_profile_3",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "explosions",
+      "file_count": 1,
+      "lufs_approx": -19.319089889526367,
+      "package_id": "explosion_profile_4",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "explosions",
+      "file_count": 1,
+      "lufs_approx": -19.2838134765625,
+      "package_id": "explosion_profile_5",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "explosions",
+      "file_count": 1,
+      "lufs_approx": -18.653738021850586,
+      "package_id": "explosion_profile_6",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "explosions",
+      "file_count": 1,
+      "lufs_approx": -19.059513092041016,
+      "package_id": "explosion_profile_7",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "explosions",
+      "file_count": 1,
+      "lufs_approx": -18.91649627685547,
+      "package_id": "explosion_profile_8",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "explosions",
+      "file_count": 1,
+      "lufs_approx": -19.050411224365234,
+      "package_id": "explosion_profile_9",
+      "passed": true,
+      "peak_dbfs": -1.799999475479126
+    },
+    {
+      "category": "explosions",
+      "file_count": 1,
+      "lufs_approx": -19.211820602416992,
+      "package_id": "explosion_profile_10",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "explosions",
+      "file_count": 1,
+      "lufs_approx": -18.68870735168457,
+      "package_id": "explosion_profile_11",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "explosions",
+      "file_count": 1,
+      "lufs_approx": -18.69594955444336,
+      "package_id": "explosion_profile_12",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "explosions",
+      "file_count": 1,
+      "lufs_approx": -19.60310935974121,
+      "package_id": "explosion_profile_13",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "explosions",
+      "file_count": 1,
+      "lufs_approx": -18.910184860229492,
+      "package_id": "explosion_profile_14",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "explosions",
+      "file_count": 1,
+      "lufs_approx": -18.21118927001953,
+      "package_id": "explosion_profile_15",
+      "passed": true,
+      "peak_dbfs": -1.800000786781311
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -20.452054977416992,
+      "package_id": "fire_damage_1",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -19.56645393371582,
+      "package_id": "fire_damage_2",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -19.132497787475586,
+      "package_id": "fire_damage_3",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -19.29279136657715,
+      "package_id": "fire_damage_4",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -19.19810676574707,
+      "package_id": "fire_damage_5",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -19.583223342895508,
+      "package_id": "fire_damage_6",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -18.3709659576416,
+      "package_id": "fire_damage_7",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -18.54524803161621,
+      "package_id": "fire_damage_8",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -18.412891387939453,
+      "package_id": "fire_damage_9",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -19.322702407836914,
+      "package_id": "fire_damage_10",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -18.601274490356445,
+      "package_id": "fire_damage_11",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -19.718950271606445,
+      "package_id": "fire_damage_12",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -19.982351303100586,
+      "package_id": "fire_damage_13",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -20.024307250976563,
+      "package_id": "fire_damage_14",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -18.058565139770508,
+      "package_id": "fire_damage_15",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -19.01127052307129,
+      "package_id": "fire_damage_16",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -19.023942947387695,
+      "package_id": "fire_damage_17",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -18.367000579833984,
+      "package_id": "fire_damage_18",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -18.787973403930664,
+      "package_id": "fire_damage_19",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "effects",
+      "file_count": 1,
+      "lufs_approx": -20.01590919494629,
+      "package_id": "fire_damage_20",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -17.380157470703125,
+      "package_id": "soundscape_1",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -17.424802780151367,
+      "package_id": "soundscape_2",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -17.934968948364258,
+      "package_id": "soundscape_3",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -17.587217330932617,
+      "package_id": "soundscape_4",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -17.32639503479004,
+      "package_id": "soundscape_5",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -16.593772888183594,
+      "package_id": "soundscape_6",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -15.002553939819336,
+      "package_id": "soundscape_7",
+      "passed": true,
+      "peak_dbfs": -1.799999475479126
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -14.647262573242188,
+      "package_id": "soundscape_8",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -17.490463256835938,
+      "package_id": "soundscape_9",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -17.6114559173584,
+      "package_id": "soundscape_10",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -17.162338256835938,
+      "package_id": "soundscape_11",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -17.460176467895508,
+      "package_id": "soundscape_12",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -15.430477142333984,
+      "package_id": "weather_layer_1",
+      "passed": true,
+      "peak_dbfs": -1.800000786781311
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -16.340303421020508,
+      "package_id": "weather_layer_2",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -15.370747566223145,
+      "package_id": "weather_layer_3",
+      "passed": true,
+      "peak_dbfs": -1.800000786781311
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -16.674531936645508,
+      "package_id": "weather_layer_4",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -16.9664249420166,
+      "package_id": "weather_layer_5",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -14.501592636108398,
+      "package_id": "weather_layer_6",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -15.95271110534668,
+      "package_id": "weather_layer_7",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -16.005054473876953,
+      "package_id": "weather_layer_8",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -16.263383865356445,
+      "package_id": "weather_layer_9",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -16.15666961669922,
+      "package_id": "weather_layer_10",
+      "passed": true,
+      "peak_dbfs": -1.799999475479126
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -16.803346633911133,
+      "package_id": "weather_layer_11",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -15.527853012084961,
+      "package_id": "weather_layer_12",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -19.752605438232422,
+      "package_id": "weather_layer_13",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -19.595760345458984,
+      "package_id": "weather_layer_14",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "environment",
+      "file_count": 1,
+      "lufs_approx": -19.44856071472168,
+      "package_id": "weather_layer_15",
+      "passed": true,
+      "peak_dbfs": -1.800000786781311
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -16.622699737548828,
+      "package_id": "ui_cue_1",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -16.495969772338867,
+      "package_id": "ui_cue_2",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -16.26760482788086,
+      "package_id": "ui_cue_3",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -15.997057914733887,
+      "package_id": "ui_cue_4",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -15.641731262207031,
+      "package_id": "ui_cue_5",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -16.622699737548828,
+      "package_id": "ui_cue_6",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -16.495969772338867,
+      "package_id": "ui_cue_7",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -16.26760482788086,
+      "package_id": "ui_cue_8",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -15.997057914733887,
+      "package_id": "ui_cue_9",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -15.641731262207031,
+      "package_id": "ui_cue_10",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -16.622699737548828,
+      "package_id": "ui_cue_11",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -16.495969772338867,
+      "package_id": "ui_cue_12",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -16.26760482788086,
+      "package_id": "ui_cue_13",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -15.997057914733887,
+      "package_id": "ui_cue_14",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -15.641731262207031,
+      "package_id": "ui_cue_15",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -16.622699737548828,
+      "package_id": "ui_cue_16",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -16.495969772338867,
+      "package_id": "ui_cue_17",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -16.26760482788086,
+      "package_id": "ui_cue_18",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -15.997057914733887,
+      "package_id": "ui_cue_19",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    },
+    {
+      "category": "interface",
+      "file_count": 1,
+      "lufs_approx": -15.641731262207031,
+      "package_id": "ui_cue_20",
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737
+    }
+  ],
+  "passed_packages": 183,
+  "total_packages": 183
+}

@@ -1,0 +1,35 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": -0.006077939178794622,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -18.26594352722168,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_idle.wav",
+      "rms_dbfs": -10.302606582641602,
+      "role": "engine_idle",
+      "spectral_centroid_hz": 1335.837646484375,
+      "transient_crest_db": 8.502606391906738
+    },
+    {
+      "clipped": false,
+      "dc_offset": -0.00013327953638508916,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -11.903806686401367,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_load_high.wav",
+      "rms_dbfs": -10.823006629943848,
+      "role": "engine_load_high",
+      "spectral_centroid_hz": 1503.1038818359375,
+      "transient_crest_db": 9.023006439208984
+    }
+  ],
+  "package_id": "engine_6cyl_truck",
+  "schema_version": 1
+}

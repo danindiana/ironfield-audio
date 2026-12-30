@@ -1,0 +1,1472 @@
+{
+  "assets_dir": "assets",
+  "total_packages": 183,
+  "passed_packages": 183,
+  "failed_packages": 0,
+  "results": [
+    {
+      "package_id": "discharge_profile_1",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_1/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_10",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_10/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_11",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_11/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_12",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_12/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_13",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_13/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_14",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_14/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_15",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_15/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_16",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_16/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_17",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_17/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_18",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_18/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_19",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_19/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_2",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_2/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_20",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_20/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_3",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_3/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_4",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_4/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_5",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_5/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_6",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_6/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_7",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_7/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_8",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_8/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "discharge_profile_9",
+      "category": "effects",
+      "path": "assets/effects/discharge_profile_9/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_1",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_1/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_10",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_10/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_11",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_11/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_12",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_12/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_13",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_13/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_14",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_14/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_15",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_15/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_16",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_16/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_17",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_17/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_18",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_18/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_19",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_19/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_2",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_2/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_20",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_20/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_3",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_3/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_4",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_4/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_5",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_5/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_6",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_6/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_7",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_7/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_8",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_8/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "fire_damage_9",
+      "category": "effects",
+      "path": "assets/effects/fire_damage_9/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_1",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_1/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_10",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_10/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_11",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_11/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_12",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_12/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_13",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_13/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_14",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_14/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_15",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_15/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_16",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_16/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_17",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_17/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_18",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_18/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_19",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_19/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_2",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_2/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_20",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_20/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_21",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_21/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_22",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_22/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_23",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_23/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_24",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_24/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_25",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_25/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_26",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_26/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_27",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_27/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_28",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_28/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_29",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_29/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_3",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_3/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_30",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_30/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_4",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_4/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_5",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_5/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_6",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_6/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_7",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_7/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_8",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_8/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "impact_surface_9",
+      "category": "effects",
+      "path": "assets/effects/impact_surface_9/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "engine_4cyl_scout",
+      "category": "engines",
+      "path": "assets/engines/engine_4cyl_scout/v1",
+      "file_count": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "engine_4cyl_utility",
+      "category": "engines",
+      "path": "assets/engines/engine_4cyl_utility/v1",
+      "file_count": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "engine_6cyl_armored_car",
+      "category": "engines",
+      "path": "assets/engines/engine_6cyl_armored_car/v1",
+      "file_count": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "engine_6cyl_truck",
+      "category": "engines",
+      "path": "assets/engines/engine_6cyl_truck/v1",
+      "file_count": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "engine_6cyl_truck_heavy",
+      "category": "engines",
+      "path": "assets/engines/engine_6cyl_truck_heavy/v1",
+      "file_count": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "engine_diesel_torque",
+      "category": "engines",
+      "path": "assets/engines/engine_diesel_torque/v1",
+      "file_count": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "engine_halftrack_6cyl",
+      "category": "engines",
+      "path": "assets/engines/engine_halftrack_6cyl/v1",
+      "file_count": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "engine_inline_light",
+      "category": "engines",
+      "path": "assets/engines/engine_inline_light/v1",
+      "file_count": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "engine_radial_fast_td",
+      "category": "engines",
+      "path": "assets/engines/engine_radial_fast_td/v1",
+      "file_count": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "engine_twin_v8_light",
+      "category": "engines",
+      "path": "assets/engines/engine_twin_v8_light/v1",
+      "file_count": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "engine_v12_diesel",
+      "category": "engines",
+      "path": "assets/engines/engine_v12_diesel/v1",
+      "file_count": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "engine_v12_heavy",
+      "category": "engines",
+      "path": "assets/engines/engine_v12_heavy/v1",
+      "file_count": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "engine_v8_medium",
+      "category": "engines",
+      "path": "assets/engines/engine_v8_medium/v1",
+      "file_count": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "soundscape_1",
+      "category": "environment",
+      "path": "assets/environment/soundscape_1/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "soundscape_10",
+      "category": "environment",
+      "path": "assets/environment/soundscape_10/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "soundscape_11",
+      "category": "environment",
+      "path": "assets/environment/soundscape_11/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "soundscape_12",
+      "category": "environment",
+      "path": "assets/environment/soundscape_12/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "soundscape_2",
+      "category": "environment",
+      "path": "assets/environment/soundscape_2/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "soundscape_3",
+      "category": "environment",
+      "path": "assets/environment/soundscape_3/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "soundscape_4",
+      "category": "environment",
+      "path": "assets/environment/soundscape_4/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "soundscape_5",
+      "category": "environment",
+      "path": "assets/environment/soundscape_5/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "soundscape_6",
+      "category": "environment",
+      "path": "assets/environment/soundscape_6/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "soundscape_7",
+      "category": "environment",
+      "path": "assets/environment/soundscape_7/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "soundscape_8",
+      "category": "environment",
+      "path": "assets/environment/soundscape_8/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "soundscape_9",
+      "category": "environment",
+      "path": "assets/environment/soundscape_9/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "weather_layer_1",
+      "category": "environment",
+      "path": "assets/environment/weather_layer_1/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "weather_layer_10",
+      "category": "environment",
+      "path": "assets/environment/weather_layer_10/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "weather_layer_11",
+      "category": "environment",
+      "path": "assets/environment/weather_layer_11/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "weather_layer_12",
+      "category": "environment",
+      "path": "assets/environment/weather_layer_12/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "weather_layer_13",
+      "category": "environment",
+      "path": "assets/environment/weather_layer_13/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "weather_layer_14",
+      "category": "environment",
+      "path": "assets/environment/weather_layer_14/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "weather_layer_15",
+      "category": "environment",
+      "path": "assets/environment/weather_layer_15/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "weather_layer_2",
+      "category": "environment",
+      "path": "assets/environment/weather_layer_2/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "weather_layer_3",
+      "category": "environment",
+      "path": "assets/environment/weather_layer_3/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "weather_layer_4",
+      "category": "environment",
+      "path": "assets/environment/weather_layer_4/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "weather_layer_5",
+      "category": "environment",
+      "path": "assets/environment/weather_layer_5/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "weather_layer_6",
+      "category": "environment",
+      "path": "assets/environment/weather_layer_6/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "weather_layer_7",
+      "category": "environment",
+      "path": "assets/environment/weather_layer_7/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "weather_layer_8",
+      "category": "environment",
+      "path": "assets/environment/weather_layer_8/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "weather_layer_9",
+      "category": "environment",
+      "path": "assets/environment/weather_layer_9/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "explosion_profile_1",
+      "category": "explosions",
+      "path": "assets/explosions/explosion_profile_1/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "explosion_profile_10",
+      "category": "explosions",
+      "path": "assets/explosions/explosion_profile_10/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "explosion_profile_11",
+      "category": "explosions",
+      "path": "assets/explosions/explosion_profile_11/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "explosion_profile_12",
+      "category": "explosions",
+      "path": "assets/explosions/explosion_profile_12/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "explosion_profile_13",
+      "category": "explosions",
+      "path": "assets/explosions/explosion_profile_13/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "explosion_profile_14",
+      "category": "explosions",
+      "path": "assets/explosions/explosion_profile_14/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "explosion_profile_15",
+      "category": "explosions",
+      "path": "assets/explosions/explosion_profile_15/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "explosion_profile_2",
+      "category": "explosions",
+      "path": "assets/explosions/explosion_profile_2/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "explosion_profile_3",
+      "category": "explosions",
+      "path": "assets/explosions/explosion_profile_3/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "explosion_profile_4",
+      "category": "explosions",
+      "path": "assets/explosions/explosion_profile_4/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "explosion_profile_5",
+      "category": "explosions",
+      "path": "assets/explosions/explosion_profile_5/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "explosion_profile_6",
+      "category": "explosions",
+      "path": "assets/explosions/explosion_profile_6/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "explosion_profile_7",
+      "category": "explosions",
+      "path": "assets/explosions/explosion_profile_7/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "explosion_profile_8",
+      "category": "explosions",
+      "path": "assets/explosions/explosion_profile_8/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "explosion_profile_9",
+      "category": "explosions",
+      "path": "assets/explosions/explosion_profile_9/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_1",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_1/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_10",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_10/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_11",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_11/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_12",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_12/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_13",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_13/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_14",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_14/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_15",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_15/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_16",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_16/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_17",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_17/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_18",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_18/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_19",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_19/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_2",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_2/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_20",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_20/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_3",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_3/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_4",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_4/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_5",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_5/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_6",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_6/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_7",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_7/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_8",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_8/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "ui_cue_9",
+      "category": "interface",
+      "path": "assets/interface/ui_cue_9/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_1",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_1/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_10",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_10/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_11",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_11/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_12",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_12/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_13",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_13/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_14",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_14/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_15",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_15/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_16",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_16/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_17",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_17/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_18",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_18/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_19",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_19/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_2",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_2/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_20",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_20/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_3",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_3/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_4",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_4/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_5",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_5/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_6",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_6/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_7",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_7/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_8",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_8/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "mech_articulation_9",
+      "category": "mechanical",
+      "path": "assets/mechanical/mech_articulation_9/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "tracks_engineering_dozer",
+      "category": "tracks",
+      "path": "assets/tracks/tracks_engineering_dozer/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "tracks_halftrack_band",
+      "category": "tracks",
+      "path": "assets/tracks/tracks_halftrack_band/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "tracks_heavy_steel",
+      "category": "tracks",
+      "path": "assets/tracks/tracks_heavy_steel/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "tracks_light_fast",
+      "category": "tracks",
+      "path": "assets/tracks/tracks_light_fast/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "tracks_medium_cleat",
+      "category": "tracks",
+      "path": "assets/tracks/tracks_medium_cleat/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "tracks_rubber_padded",
+      "category": "tracks",
+      "path": "assets/tracks/tracks_rubber_padded/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "trans_engineering_hydro",
+      "category": "transmissions",
+      "path": "assets/transmissions/trans_engineering_hydro/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "trans_halftrack_dual",
+      "category": "transmissions",
+      "path": "assets/transmissions/trans_halftrack_dual/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "trans_heavy_planetary",
+      "category": "transmissions",
+      "path": "assets/transmissions/trans_heavy_planetary/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "trans_light_manual",
+      "category": "transmissions",
+      "path": "assets/transmissions/trans_light_manual/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "trans_medium_synchro",
+      "category": "transmissions",
+      "path": "assets/transmissions/trans_medium_synchro/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "trans_truck_split",
+      "category": "transmissions",
+      "path": "assets/transmissions/trans_truck_split/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "wheels_armored_asphalt",
+      "category": "wheels",
+      "path": "assets/wheels/wheels_armored_asphalt/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "wheels_armored_gravel",
+      "category": "wheels",
+      "path": "assets/wheels/wheels_armored_gravel/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "wheels_multi_axle_snow",
+      "category": "wheels",
+      "path": "assets/wheels/wheels_multi_axle_snow/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "wheels_truck_dirt",
+      "category": "wheels",
+      "path": "assets/wheels/wheels_truck_dirt/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "wheels_truck_mud",
+      "category": "wheels",
+      "path": "assets/wheels/wheels_truck_mud/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "package_id": "wheels_utility_cobble",
+      "category": "wheels",
+      "path": "assets/wheels/wheels_utility_cobble/v1",
+      "file_count": 1,
+      "passed": true,
+      "errors": []
+    }
+  ]
+}

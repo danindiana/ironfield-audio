@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "profile_id": "wheeled_recon_6cyl",
+  "display_name": "Wheeled Armored Recon 6-Cylinder",
+  "compatible_engine_ids": ["engine_6cyl_armored_car", "engine_4cyl_scout", "engine_inline_light"],
+  "engine_archetype": "light_gasoline",
+  "locomotion_archetype": "wheeled",
+  "engine": {
+    "cylinders": 6,
+    "stroke_cycle": 4,
+    "idle_rpm": 780,
+    "max_rpm": 3400,
+    "base_gain_db": -2.0,
+    "harmonic_weights": [0.32, 1.0, 0.60, 0.44, 0.30, 0.20],
+    "exhaust_cutoff_hz": 1050,
+    "intake_brightness": 0.58,
+    "mechanical_clatter": 0.22,
+    "cooling_fan_gain": 0.16,
+    "turbo_whine_gain": 0.04
+  },
+  "transmission": { "whine_gain": 0.18, "whine_base_hz": 640, "shift_clunk_gain": 0.38, "brake_squeal_hz": 2100 },
+  "locomotion": { "track_clatter_gain": 0.0, "track_pitch_m": 0.16, "wheel_roll_gain": 0.72, "suspension_creak_gain": 0.28, "terrain_interaction_gain": 0.65 },
+  "articulation": { "turret_motor_hz": 290, "turret_gain": 0.36, "elevation_motor_hz": 390, "elevation_gain": 0.25, "hatch_clank_gain": 0.42 },
+  "interior_filter": { "exterior_lowpass_hz": 2100, "hull_resonance_hz": 145, "hull_resonance_q": 2.0, "interior_engine_boost_db": 3.0 },
+  "emitters": {
+    "engine_local_pos": [-1.2, 0.9, 0.0],
+    "exhaust_local_pos": [-2.2, 0.8, 0.6],
+    "turret_local_pos": [0.1, 1.85, 0.0],
+    "left_track_local_pos": [0.0, 0.4, -1.05],
+    "right_track_local_pos": [0.0, 0.4, 1.05]
+  }
+}

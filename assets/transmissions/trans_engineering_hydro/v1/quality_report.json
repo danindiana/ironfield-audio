@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.00010650877084117383,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -8.248001098632813,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/transmission_loop.wav",
+      "rms_dbfs": -7.612149238586426,
+      "role": "transmission_loop",
+      "spectral_centroid_hz": 548.3740844726563,
+      "transient_crest_db": 5.8121490478515625
+    }
+  ],
+  "package_id": "trans_engineering_hydro",
+  "schema_version": 1
+}

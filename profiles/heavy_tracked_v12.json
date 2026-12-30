@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "profile_id": "heavy_tracked_v12",
+  "display_name": "Heavy Armored V12 Diesel Tracked",
+  "compatible_engine_ids": ["engine_v12_heavy", "engine_v12_diesel"],
+  "engine_archetype": "heavy_armor_v12",
+  "locomotion_archetype": "tracked",
+  "engine": {
+    "cylinders": 12,
+    "stroke_cycle": 4,
+    "idle_rpm": 540,
+    "max_rpm": 2250,
+    "base_gain_db": 1.5,
+    "harmonic_weights": [0.72, 1.0, 0.80, 0.52, 0.30, 0.16],
+    "exhaust_cutoff_hz": 420,
+    "intake_brightness": 0.28,
+    "mechanical_clatter": 0.65,
+    "cooling_fan_gain": 0.32,
+    "turbo_whine_gain": 0.14
+  },
+  "transmission": { "whine_gain": 0.34, "whine_base_hz": 380, "shift_clunk_gain": 0.68, "brake_squeal_hz": 1450 },
+  "locomotion": { "track_clatter_gain": 0.85, "track_pitch_m": 0.18, "wheel_roll_gain": 0.08, "suspension_creak_gain": 0.55, "terrain_interaction_gain": 0.58 },
+  "articulation": { "turret_motor_hz": 165, "turret_gain": 0.58, "elevation_motor_hz": 250, "elevation_gain": 0.42, "hatch_clank_gain": 0.62 },
+  "interior_filter": { "exterior_lowpass_hz": 1250, "hull_resonance_hz": 98, "hull_resonance_q": 2.6, "interior_engine_boost_db": 4.5 },
+  "emitters": {
+    "engine_local_pos": [-1.9, 1.1, 0.0],
+    "exhaust_local_pos": [-3.1, 1.2, 0.6],
+    "turret_local_pos": [0.3, 2.4, 0.0],
+    "left_track_local_pos": [0.0, 0.5, -1.6],
+    "right_track_local_pos": [0.0, 0.5, 1.6]
+  }
+}

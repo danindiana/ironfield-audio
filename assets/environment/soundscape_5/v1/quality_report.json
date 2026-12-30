@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": -0.004022423177957535,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -17.32639503479004,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/soundscape_5.wav",
+      "rms_dbfs": -12.871703147888184,
+      "role": "soundscape_loop",
+      "spectral_centroid_hz": 5518.75439453125,
+      "transient_crest_db": 11.07170295715332
+    }
+  ],
+  "package_id": "soundscape_5",
+  "schema_version": 1
+}

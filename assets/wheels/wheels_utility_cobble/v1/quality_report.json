@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.003147790441289544,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -15.574777603149414,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/wheel_loop.wav",
+      "rms_dbfs": -11.6053466796875,
+      "role": "wheel_loop",
+      "spectral_centroid_hz": 7932.47998046875,
+      "transient_crest_db": 9.805346488952637
+    }
+  ],
+  "package_id": "wheels_utility_cobble",
+  "schema_version": 1
+}

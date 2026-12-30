@@ -1,0 +1,27 @@
+{
+  "category": "effects",
+  "channels": 1,
+  "files": [
+    {
+      "duration_sec": 0.6499791666666667,
+      "loop_end_frame": 0,
+      "loop_start_frame": 0,
+      "loopable": false,
+      "lufs_approx": -22.368860244750977,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/discharge_profile_15.wav",
+      "rms_dbfs": -21.31972312927246,
+      "role": "discharge",
+      "runtime_path": "runtime/discharge_profile_15.wav",
+      "sha256": "f7a024d6010418475a2bc8b1cd5df3c79aed1d96f8f59215549f6a7c13833fdb"
+    }
+  ],
+  "license": "MIT",
+  "package_id": "discharge_profile_15",
+  "profile_path": "profile.json",
+  "provenance_path": "provenance.json",
+  "quality_report_path": "quality_report.json",
+  "sample_rate_hz": 48000,
+  "schema_version": 1,
+  "version": "v1"
+}

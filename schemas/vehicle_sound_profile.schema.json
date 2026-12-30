@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ironfield.local/schemas/vehicle_sound_profile.schema.json",
+  "title": "Ironfield Vehicle Sound Profile Schema v1",
+  "type": "object",
+  "required": ["schema_version", "profile_id", "engine_archetype", "locomotion_archetype", "engine"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "profile_id": { "type": "string", "minLength": 1 },
+    "display_name": { "type": "string" },
+    "compatible_engine_ids": { "type": "array", "items": { "type": "string" } },
+    "engine_archetype": {
+      "type": "string",
+      "enum": ["light_gasoline", "heavy_gasoline", "diesel", "heavy_armor_v12", "utility_transport"]
+    },
+    "locomotion_archetype": {
+      "type": "string",
+      "enum": ["tracked", "wheeled", "halftrack", "towed", "static", "transport", "engineering"]
+    },
+    "engine": {
+      "type": "object",
+      "required": ["cylinders", "idle_rpm", "max_rpm", "base_gain_db"],
+      "properties": {
+        "cylinders": { "type": "integer", "minimum": 2, "maximum": 16 },
+        "stroke_cycle": { "type": "integer", "enum": [2, 4] },
+        "idle_rpm": { "type": "number", "minimum": 250, "maximum": 2000 },
+        "max_rpm": { "type": "number", "minimum": 1200, "maximum": 8000 },
+        "base_gain_db": { "type": "number", "minimum": -36, "maximum": 12 },
+        "harmonic_weights": { "type": "array", "items": { "type": "number" }, "minItems": 6, "maxItems": 6 },
+        "exhaust_cutoff_hz": { "type": "number", "minimum": 80, "maximum": 6000 },
+        "intake_brightness": { "type": "number", "minimum": 0, "maximum": 1 },
+        "mechanical_clatter": { "type": "number", "minimum": 0, "maximum": 1 },
+        "cooling_fan_gain": { "type": "number", "minimum": 0, "maximum": 1 },
+        "turbo_whine_gain": { "type": "number", "minimum": 0, "maximum": 1 },
+        "sample_idle_path": { "type": "string" },
+        "sample_load_path": { "type": "string" }
+      }
+    },
+    "transmission": {
+      "type": "object",
+      "properties": {
+        "whine_gain": { "type": "number", "minimum": 0, "maximum": 1 },
+        "whine_base_hz": { "type": "number", "minimum": 150, "maximum": 3000 },
+        "shift_clunk_gain": { "type": "number", "minimum": 0, "maximum": 1 },
+        "brake_squeal_hz": { "type": "number", "minimum": 400, "maximum": 6000 }
+      }
+    },
+    "locomotion": {
+      "type": "object",
+      "properties": {
+        "track_clatter_gain": { "type": "number", "minimum": 0, "maximum": 1 },
+        "track_pitch_m": { "type": "number", "minimum": 0.05, "maximum": 0.6 },
+        "wheel_roll_gain": { "type": "number", "minimum": 0, "maximum": 1 },
+        "suspension_creak_gain": { "type": "number", "minimum": 0, "maximum": 1 },
+        "terrain_interaction_gain": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "articulation": {
+      "type": "object",
+      "properties": {
+        "turret_motor_hz": { "type": "number", "minimum": 60, "maximum": 2000 },
+        "turret_gain": { "type": "number", "minimum": 0, "maximum": 1 },
+        "elevation_motor_hz": { "type": "number", "minimum": 60, "maximum": 2400 },
+        "elevation_gain": { "type": "number", "minimum": 0, "maximum": 1 },
+        "hatch_clank_gain": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "interior_filter": {
+      "type": "object",
+      "properties": {
+        "exterior_lowpass_hz": { "type": "number", "minimum": 200, "maximum": 12000 },
+        "hull_resonance_hz": { "type": "number", "minimum": 40, "maximum": 400 },
+        "hull_resonance_q": { "type": "number", "minimum": 0.5, "maximum": 8.0 },
+        "interior_engine_boost_db": { "type": "number", "minimum": -12, "maximum": 12 }
+      }
+    },
+    "emitters": {
+      "type": "object",
+      "properties": {
+        "engine_local_pos": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "exhaust_local_pos": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "turret_local_pos": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "left_track_local_pos": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "right_track_local_pos": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
+      }
+    }
+  }
+}

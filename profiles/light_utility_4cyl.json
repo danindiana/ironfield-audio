@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "profile_id": "light_utility_4cyl",
+  "display_name": "Light 4-Cylinder Utility Reconnaissance",
+  "compatible_engine_ids": ["engine_4cyl_utility"],
+  "engine_archetype": "utility_transport",
+  "locomotion_archetype": "wheeled",
+  "engine": {
+    "cylinders": 4,
+    "stroke_cycle": 4,
+    "idle_rpm": 850,
+    "max_rpm": 4200,
+    "base_gain_db": -4.0,
+    "harmonic_weights": [0.25, 1.0, 0.55, 0.40, 0.28, 0.18],
+    "exhaust_cutoff_hz": 1350,
+    "intake_brightness": 0.65,
+    "mechanical_clatter": 0.18,
+    "cooling_fan_gain": 0.12,
+    "turbo_whine_gain": 0.0
+  },
+  "transmission": { "whine_gain": 0.14, "whine_base_hz": 720, "shift_clunk_gain": 0.28, "brake_squeal_hz": 2400 },
+  "locomotion": { "track_clatter_gain": 0.0, "track_pitch_m": 0.16, "wheel_roll_gain": 0.62, "suspension_creak_gain": 0.22, "terrain_interaction_gain": 0.60 },
+  "articulation": { "turret_motor_hz": 380, "turret_gain": 0.18, "elevation_motor_hz": 440, "elevation_gain": 0.15, "hatch_clank_gain": 0.30 },
+  "interior_filter": { "exterior_lowpass_hz": 5200, "hull_resonance_hz": 160, "hull_resonance_q": 1.3, "interior_engine_boost_db": 1.5 },
+  "emitters": {
+    "engine_local_pos": [1.2, 0.8, 0.0],
+    "exhaust_local_pos": [-1.4, 0.5, 0.5],
+    "turret_local_pos": [0.0, 1.4, 0.0],
+    "left_track_local_pos": [0.0, 0.35, -0.8],
+    "right_track_local_pos": [0.0, 0.35, 0.8]
+  }
+}

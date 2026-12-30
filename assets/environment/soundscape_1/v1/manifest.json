@@ -1,0 +1,27 @@
+{
+  "category": "environment",
+  "channels": 2,
+  "files": [
+    {
+      "duration_sec": 0.6166666666666667,
+      "loop_end_frame": 29599,
+      "loop_start_frame": 0,
+      "loopable": true,
+      "lufs_approx": -17.380157470703125,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/soundscape_1.wav",
+      "rms_dbfs": -18.097129821777344,
+      "role": "soundscape_loop",
+      "runtime_path": "runtime/soundscape_1.wav",
+      "sha256": "e8946db7ecce1a775500f169b88e7f8c9f937a57fda37fe349f5e15da98d2a66"
+    }
+  ],
+  "license": "MIT",
+  "package_id": "soundscape_1",
+  "profile_path": "profile.json",
+  "provenance_path": "provenance.json",
+  "quality_report_path": "quality_report.json",
+  "sample_rate_hz": 48000,
+  "schema_version": 1,
+  "version": "v1"
+}

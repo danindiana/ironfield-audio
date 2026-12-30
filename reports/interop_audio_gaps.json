@@ -1,0 +1,447 @@
+{
+  "schema_version": 1,
+  "ironfield_vehicles_scanned": 14,
+  "ironfield_vehicles_mapped": 14,
+  "iaf_vehicle_packages_scanned": 14,
+  "production_tasks_generated": 14,
+  "ironfield_vehicles": [
+    {
+      "source": "ironfield_engine",
+      "vehicle_id": "lt_vanguard_lynx",
+      "display_name": "M24-V Lynx Light Scout Tank",
+      "locomotion_archetype": "tracked",
+      "declared_engine_loop_id": "engine_twin_v8_light",
+      "declared_weapon_fire_id": "cannon_75mm_light",
+      "resolved_iae_profile": "medium_tracked_v8",
+      "engine_package_present": true,
+      "status": "mapped"
+    },
+    {
+      "source": "ironfield_engine",
+      "vehicle_id": "lt_ironbloc_kestrel",
+      "display_name": "T-70M Kestrel Light Assault Tank",
+      "locomotion_archetype": "tracked",
+      "declared_engine_loop_id": "engine_inline_light",
+      "declared_weapon_fire_id": "cannon_45mm",
+      "resolved_iae_profile": "wheeled_recon_6cyl",
+      "engine_package_present": true,
+      "status": "mapped"
+    },
+    {
+      "source": "ironfield_engine",
+      "vehicle_id": "mt_vanguard_sentinel",
+      "display_name": "M4A8 Sentinel Medium Tank",
+      "locomotion_archetype": "tracked",
+      "declared_engine_loop_id": "engine_v8_medium",
+      "declared_weapon_fire_id": "cannon_76mm",
+      "resolved_iae_profile": "medium_tracked_v8",
+      "engine_package_present": true,
+      "status": "mapped"
+    },
+    {
+      "source": "ironfield_engine",
+      "vehicle_id": "mt_ironbloc_bastion",
+      "display_name": "T-44B Bastion Medium Tank",
+      "locomotion_archetype": "tracked",
+      "declared_engine_loop_id": "engine_v12_diesel",
+      "declared_weapon_fire_id": "cannon_85mm",
+      "resolved_iae_profile": "heavy_tracked_v12",
+      "engine_package_present": true,
+      "status": "mapped"
+    },
+    {
+      "source": "ironfield_engine",
+      "vehicle_id": "ht_ironbloc_behemoth",
+      "display_name": "IS-4K Behemoth Heavy Tank",
+      "locomotion_archetype": "tracked",
+      "declared_engine_loop_id": "engine_v12_heavy",
+      "declared_weapon_fire_id": "cannon_122mm",
+      "resolved_iae_profile": "heavy_tracked_v12",
+      "engine_package_present": true,
+      "status": "mapped"
+    },
+    {
+      "source": "ironfield_engine",
+      "vehicle_id": "wr_vanguard_greyhound",
+      "display_name": "M8-R Greyhound 6x6 Armored Car",
+      "locomotion_archetype": "wheeled",
+      "declared_engine_loop_id": "engine_6cyl_armored_car",
+      "declared_weapon_fire_id": "cannon_37mm",
+      "resolved_iae_profile": "wheeled_recon_6cyl",
+      "engine_package_present": true,
+      "status": "mapped"
+    },
+    {
+      "source": "ironfield_engine",
+      "vehicle_id": "wr_ironbloc_jackal",
+      "display_name": "BA-64X Jackal 4x4 Scout Car",
+      "locomotion_archetype": "wheeled",
+      "declared_engine_loop_id": "engine_4cyl_scout",
+      "declared_weapon_fire_id": "hmg_12mm",
+      "resolved_iae_profile": "wheeled_recon_6cyl",
+      "engine_package_present": true,
+      "status": "mapped"
+    },
+    {
+      "source": "ironfield_engine",
+      "vehicle_id": "htk_vanguard_mule",
+      "display_name": "M3A4 Mule Half-Track APC",
+      "locomotion_archetype": "half_track",
+      "declared_engine_loop_id": "engine_halftrack_6cyl",
+      "declared_weapon_fire_id": "hmg_50cal",
+      "resolved_iae_profile": "halftrack_6cyl",
+      "engine_package_present": true,
+      "status": "mapped"
+    },
+    {
+      "source": "ironfield_engine",
+      "vehicle_id": "trk_vanguard_atlas",
+      "display_name": "CCKW-6 Atlas 6x6 Cargo Truck",
+      "locomotion_archetype": "wheeled",
+      "declared_engine_loop_id": "engine_6cyl_truck",
+      "declared_weapon_fire_id": "none",
+      "resolved_iae_profile": "heavy_diesel_transport",
+      "engine_package_present": true,
+      "status": "mapped"
+    },
+    {
+      "source": "ironfield_engine",
+      "vehicle_id": "trk_ironbloc_steppe",
+      "display_name": "ZIS-151 Steppe 6x6 Logistics Truck",
+      "locomotion_archetype": "wheeled",
+      "declared_engine_loop_id": "engine_6cyl_truck_heavy",
+      "declared_weapon_fire_id": "none",
+      "resolved_iae_profile": "heavy_diesel_transport",
+      "engine_package_present": true,
+      "status": "mapped"
+    },
+    {
+      "source": "ironfield_engine",
+      "vehicle_id": "eng_vanguard_pioneer",
+      "display_name": "M32-E Pioneer Armored Recovery & Dozer",
+      "locomotion_archetype": "engineering",
+      "declared_engine_loop_id": "engine_diesel_torque",
+      "declared_weapon_fire_id": "none",
+      "resolved_iae_profile": "heavy_diesel_transport",
+      "engine_package_present": true,
+      "status": "mapped"
+    },
+    {
+      "source": "ironfield_engine",
+      "vehicle_id": "utl_vanguard_courier",
+      "display_name": "GPW-4 Courier 4x4 Command & Utility Jeep",
+      "locomotion_archetype": "wheeled",
+      "declared_engine_loop_id": "engine_4cyl_utility",
+      "declared_weapon_fire_id": "none",
+      "resolved_iae_profile": "light_utility_4cyl",
+      "engine_package_present": true,
+      "status": "mapped"
+    },
+    {
+      "source": "ironfield_engine",
+      "vehicle_id": "td_vanguard_hellcat",
+      "display_name": "M18-D Hellcat Tank Destroyer",
+      "locomotion_archetype": "tracked",
+      "declared_engine_loop_id": "engine_radial_fast_td",
+      "declared_weapon_fire_id": "cannon_76mm_hv",
+      "resolved_iae_profile": "medium_tracked_v8",
+      "engine_package_present": true,
+      "status": "mapped"
+    },
+    {
+      "source": "ironfield_engine",
+      "vehicle_id": "td_ironbloc_casemate",
+      "display_name": "SU-88 Strelok Casemate Destroyer",
+      "locomotion_archetype": "tracked",
+      "declared_engine_loop_id": "engine_v12_diesel",
+      "declared_weapon_fire_id": "cannon_88mm",
+      "resolved_iae_profile": "heavy_tracked_v12",
+      "engine_package_present": true,
+      "status": "mapped"
+    }
+  ],
+  "iaf_vehicles": [
+    {
+      "source": "ironfield_asset_factory",
+      "asset_id": "de_panther",
+      "declares_audio_profile_in_manifest": false,
+      "recommended_iae_family": "heavy_tracked_v12",
+      "status": "missing_audio_declaration"
+    },
+    {
+      "source": "ironfield_asset_factory",
+      "asset_id": "de_panzer_iv",
+      "declares_audio_profile_in_manifest": false,
+      "recommended_iae_family": "medium_tracked_v8",
+      "status": "missing_audio_declaration"
+    },
+    {
+      "source": "ironfield_asset_factory",
+      "asset_id": "de_sdkfz_251",
+      "declares_audio_profile_in_manifest": false,
+      "recommended_iae_family": "halftrack_6cyl",
+      "status": "missing_audio_declaration"
+    },
+    {
+      "source": "ironfield_asset_factory",
+      "asset_id": "de_tiger_i",
+      "declares_audio_profile_in_manifest": false,
+      "recommended_iae_family": "heavy_tracked_v12",
+      "status": "missing_audio_declaration"
+    },
+    {
+      "source": "ironfield_asset_factory",
+      "asset_id": "uk_bedford_ql",
+      "declares_audio_profile_in_manifest": false,
+      "recommended_iae_family": "heavy_diesel_transport",
+      "status": "missing_audio_declaration"
+    },
+    {
+      "source": "ironfield_asset_factory",
+      "asset_id": "uk_churchill",
+      "declares_audio_profile_in_manifest": false,
+      "recommended_iae_family": "heavy_tracked_v12",
+      "status": "missing_audio_declaration"
+    },
+    {
+      "source": "ironfield_asset_factory",
+      "asset_id": "uk_cromwell",
+      "declares_audio_profile_in_manifest": false,
+      "recommended_iae_family": "medium_tracked_v8",
+      "status": "missing_audio_declaration"
+    },
+    {
+      "source": "ironfield_asset_factory",
+      "asset_id": "us_gmc_cckw",
+      "declares_audio_profile_in_manifest": false,
+      "recommended_iae_family": "heavy_diesel_transport",
+      "status": "missing_audio_declaration"
+    },
+    {
+      "source": "ironfield_asset_factory",
+      "asset_id": "us_m3_halftrack",
+      "declares_audio_profile_in_manifest": false,
+      "recommended_iae_family": "halftrack_6cyl",
+      "status": "missing_audio_declaration"
+    },
+    {
+      "source": "ironfield_asset_factory",
+      "asset_id": "us_m3_stuart",
+      "declares_audio_profile_in_manifest": false,
+      "recommended_iae_family": "medium_tracked_v8",
+      "status": "missing_audio_declaration"
+    },
+    {
+      "source": "ironfield_asset_factory",
+      "asset_id": "us_m4_sherman",
+      "declares_audio_profile_in_manifest": false,
+      "recommended_iae_family": "medium_tracked_v8",
+      "status": "missing_audio_declaration"
+    },
+    {
+      "source": "ironfield_asset_factory",
+      "asset_id": "us_m8_greyhound",
+      "declares_audio_profile_in_manifest": false,
+      "recommended_iae_family": "wheeled_recon_6cyl",
+      "status": "missing_audio_declaration"
+    },
+    {
+      "source": "ironfield_asset_factory",
+      "asset_id": "ussr_is2",
+      "declares_audio_profile_in_manifest": false,
+      "recommended_iae_family": "heavy_tracked_v12",
+      "status": "missing_audio_declaration"
+    },
+    {
+      "source": "ironfield_asset_factory",
+      "asset_id": "ussr_t34_85",
+      "declares_audio_profile_in_manifest": false,
+      "recommended_iae_family": "medium_tracked_v8",
+      "status": "missing_audio_declaration"
+    }
+  ],
+  "sound_production_tasks": [
+    {
+      "task_type": "attach_audio_profile_declaration",
+      "source": "ironfield_asset_factory",
+      "asset_id": "de_panther",
+      "recommended_iae_family": "heavy_tracked_v12",
+      "required_emitters": [
+        "engine",
+        "exhaust",
+        "locomotion",
+        "turret",
+        "damage_fire"
+      ]
+    },
+    {
+      "task_type": "attach_audio_profile_declaration",
+      "source": "ironfield_asset_factory",
+      "asset_id": "de_panzer_iv",
+      "recommended_iae_family": "medium_tracked_v8",
+      "required_emitters": [
+        "engine",
+        "exhaust",
+        "locomotion",
+        "turret",
+        "damage_fire"
+      ]
+    },
+    {
+      "task_type": "attach_audio_profile_declaration",
+      "source": "ironfield_asset_factory",
+      "asset_id": "de_sdkfz_251",
+      "recommended_iae_family": "halftrack_6cyl",
+      "required_emitters": [
+        "engine",
+        "exhaust",
+        "locomotion",
+        "turret",
+        "damage_fire"
+      ]
+    },
+    {
+      "task_type": "attach_audio_profile_declaration",
+      "source": "ironfield_asset_factory",
+      "asset_id": "de_tiger_i",
+      "recommended_iae_family": "heavy_tracked_v12",
+      "required_emitters": [
+        "engine",
+        "exhaust",
+        "locomotion",
+        "turret",
+        "damage_fire"
+      ]
+    },
+    {
+      "task_type": "attach_audio_profile_declaration",
+      "source": "ironfield_asset_factory",
+      "asset_id": "uk_bedford_ql",
+      "recommended_iae_family": "heavy_diesel_transport",
+      "required_emitters": [
+        "engine",
+        "exhaust",
+        "locomotion",
+        "turret",
+        "damage_fire"
+      ]
+    },
+    {
+      "task_type": "attach_audio_profile_declaration",
+      "source": "ironfield_asset_factory",
+      "asset_id": "uk_churchill",
+      "recommended_iae_family": "heavy_tracked_v12",
+      "required_emitters": [
+        "engine",
+        "exhaust",
+        "locomotion",
+        "turret",
+        "damage_fire"
+      ]
+    },
+    {
+      "task_type": "attach_audio_profile_declaration",
+      "source": "ironfield_asset_factory",
+      "asset_id": "uk_cromwell",
+      "recommended_iae_family": "medium_tracked_v8",
+      "required_emitters": [
+        "engine",
+        "exhaust",
+        "locomotion",
+        "turret",
+        "damage_fire"
+      ]
+    },
+    {
+      "task_type": "attach_audio_profile_declaration",
+      "source": "ironfield_asset_factory",
+      "asset_id": "us_gmc_cckw",
+      "recommended_iae_family": "heavy_diesel_transport",
+      "required_emitters": [
+        "engine",
+        "exhaust",
+        "locomotion",
+        "turret",
+        "damage_fire"
+      ]
+    },
+    {
+      "task_type": "attach_audio_profile_declaration",
+      "source": "ironfield_asset_factory",
+      "asset_id": "us_m3_halftrack",
+      "recommended_iae_family": "halftrack_6cyl",
+      "required_emitters": [
+        "engine",
+        "exhaust",
+        "locomotion",
+        "turret",
+        "damage_fire"
+      ]
+    },
+    {
+      "task_type": "attach_audio_profile_declaration",
+      "source": "ironfield_asset_factory",
+      "asset_id": "us_m3_stuart",
+      "recommended_iae_family": "medium_tracked_v8",
+      "required_emitters": [
+        "engine",
+        "exhaust",
+        "locomotion",
+        "turret",
+        "damage_fire"
+      ]
+    },
+    {
+      "task_type": "attach_audio_profile_declaration",
+      "source": "ironfield_asset_factory",
+      "asset_id": "us_m4_sherman",
+      "recommended_iae_family": "medium_tracked_v8",
+      "required_emitters": [
+        "engine",
+        "exhaust",
+        "locomotion",
+        "turret",
+        "damage_fire"
+      ]
+    },
+    {
+      "task_type": "attach_audio_profile_declaration",
+      "source": "ironfield_asset_factory",
+      "asset_id": "us_m8_greyhound",
+      "recommended_iae_family": "wheeled_recon_6cyl",
+      "required_emitters": [
+        "engine",
+        "exhaust",
+        "locomotion",
+        "turret",
+        "damage_fire"
+      ]
+    },
+    {
+      "task_type": "attach_audio_profile_declaration",
+      "source": "ironfield_asset_factory",
+      "asset_id": "ussr_is2",
+      "recommended_iae_family": "heavy_tracked_v12",
+      "required_emitters": [
+        "engine",
+        "exhaust",
+        "locomotion",
+        "turret",
+        "damage_fire"
+      ]
+    },
+    {
+      "task_type": "attach_audio_profile_declaration",
+      "source": "ironfield_asset_factory",
+      "asset_id": "ussr_t34_85",
+      "recommended_iae_family": "medium_tracked_v8",
+      "required_emitters": [
+        "engine",
+        "exhaust",
+        "locomotion",
+        "turret",
+        "damage_fire"
+      ]
+    }
+  ]
+}

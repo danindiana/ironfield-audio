@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.0010350847151130438,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -8.778587341308594,
+      "passed": true,
+      "peak_dbfs": -1.800000786781311,
+      "relative_path": "samples/mech_articulation_3.wav",
+      "rms_dbfs": -8.232426643371582,
+      "role": "mechanical",
+      "spectral_centroid_hz": 8694.29296875,
+      "transient_crest_db": 6.4324259757995605
+    }
+  ],
+  "package_id": "mech_articulation_3",
+  "schema_version": 1
+}

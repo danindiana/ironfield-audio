@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.0014145560562610626,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -16.622699737548828,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/ui_cue_16.wav",
+      "rms_dbfs": -16.016328811645508,
+      "role": "interface",
+      "spectral_centroid_hz": 636.54345703125,
+      "transient_crest_db": 14.216328620910645
+    }
+  ],
+  "package_id": "ui_cue_16",
+  "schema_version": 1
+}

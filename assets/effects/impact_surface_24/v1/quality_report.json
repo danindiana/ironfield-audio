@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": -0.0001846969680627808,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -23.465715408325195,
+      "passed": true,
+      "peak_dbfs": -1.800000786781311,
+      "relative_path": "samples/impact_surface_24.wav",
+      "rms_dbfs": -26.53162956237793,
+      "role": "impact",
+      "spectral_centroid_hz": 9414.8740234375,
+      "transient_crest_db": 24.73162841796875
+    }
+  ],
+  "package_id": "impact_surface_24",
+  "schema_version": 1
+}

@@ -1,0 +1,35 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.005831445101648569,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -17.81555938720703,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_idle.wav",
+      "rms_dbfs": -8.312274932861328,
+      "role": "engine_idle",
+      "spectral_centroid_hz": 1245.6856689453125,
+      "transient_crest_db": 6.512274742126465
+    },
+    {
+      "clipped": false,
+      "dc_offset": 0.00018544447084423155,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -10.845460891723633,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_load_high.wav",
+      "rms_dbfs": -9.781669616699219,
+      "role": "engine_load_high",
+      "spectral_centroid_hz": 1222.3388671875,
+      "transient_crest_db": 7.9816694259643555
+    }
+  ],
+  "package_id": "engine_4cyl_scout",
+  "schema_version": 1
+}

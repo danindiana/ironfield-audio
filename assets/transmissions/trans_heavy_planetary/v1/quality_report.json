@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.00014371842553373426,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -8.01072883605957,
+      "passed": true,
+      "peak_dbfs": -1.799999475479126,
+      "relative_path": "samples/transmission_loop.wav",
+      "rms_dbfs": -7.407264232635498,
+      "role": "transmission_loop",
+      "spectral_centroid_hz": 614.1776123046875,
+      "transient_crest_db": 5.607264518737793
+    }
+  ],
+  "package_id": "trans_heavy_planetary",
+  "schema_version": 1
+}

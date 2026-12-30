@@ -1,0 +1,40 @@
+{
+  "category": "engines",
+  "channels": 1,
+  "files": [
+    {
+      "duration_sec": 0.5666458333333333,
+      "loop_end_frame": 27198,
+      "loop_start_frame": 0,
+      "loopable": true,
+      "lufs_approx": -13.544808387756348,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_idle.wav",
+      "rms_dbfs": -7.457559108734131,
+      "role": "engine_idle",
+      "runtime_path": "runtime/engine_idle.wav",
+      "sha256": "1526f95c151eb5bd6d3b0df87911565d16fff2532b26b592222233ba29697da8"
+    },
+    {
+      "duration_sec": 0.5666458333333333,
+      "loop_end_frame": 27198,
+      "loop_start_frame": 0,
+      "loopable": true,
+      "lufs_approx": -10.111597061157227,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_load_high.wav",
+      "rms_dbfs": -9.320257186889648,
+      "role": "engine_load_high",
+      "runtime_path": "runtime/engine_load_high.wav",
+      "sha256": "2409afcaeef6babe832d8c2d5e1127371514776646b452af751c372f60d988bc"
+    }
+  ],
+  "license": "MIT",
+  "package_id": "engine_inline_light",
+  "profile_path": "profile.json",
+  "provenance_path": "provenance.json",
+  "quality_report_path": "quality_report.json",
+  "sample_rate_hz": 48000,
+  "schema_version": 1,
+  "version": "v1"
+}

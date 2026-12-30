@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "profile_id": "heavy_diesel_transport",
+  "display_name": "Heavy Multi-Axle Diesel Transport & Engineering",
+  "compatible_engine_ids": ["engine_6cyl_truck", "engine_6cyl_truck_heavy", "engine_diesel_torque"],
+  "engine_archetype": "diesel",
+  "locomotion_archetype": "transport",
+  "engine": {
+    "cylinders": 6,
+    "stroke_cycle": 4,
+    "idle_rpm": 580,
+    "max_rpm": 2300,
+    "base_gain_db": -1.0,
+    "harmonic_weights": [0.62, 1.0, 0.78, 0.56, 0.35, 0.22],
+    "exhaust_cutoff_hz": 520,
+    "intake_brightness": 0.34,
+    "mechanical_clatter": 0.72,
+    "cooling_fan_gain": 0.30,
+    "turbo_whine_gain": 0.22
+  },
+  "transmission": { "whine_gain": 0.26, "whine_base_hz": 440, "shift_clunk_gain": 0.60, "brake_squeal_hz": 1520 },
+  "locomotion": { "track_clatter_gain": 0.12, "track_pitch_m": 0.16, "wheel_roll_gain": 0.78, "suspension_creak_gain": 0.48, "terrain_interaction_gain": 0.62 },
+  "articulation": { "turret_motor_hz": 190, "turret_gain": 0.35, "elevation_motor_hz": 270, "elevation_gain": 0.30, "hatch_clank_gain": 0.48 },
+  "interior_filter": { "exterior_lowpass_hz": 2600, "hull_resonance_hz": 125, "hull_resonance_q": 1.8, "interior_engine_boost_db": 3.2 },
+  "emitters": {
+    "engine_local_pos": [2.2, 1.1, 0.0],
+    "exhaust_local_pos": [-1.8, 0.7, 1.1],
+    "turret_local_pos": [-0.5, 2.3, 0.0],
+    "left_track_local_pos": [0.0, 0.5, -1.2],
+    "right_track_local_pos": [0.0, 0.5, 1.2]
+  }
+}

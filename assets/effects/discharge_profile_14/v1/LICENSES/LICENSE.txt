@@ -1,0 +1,3 @@
+Project Ironfield Original Procedural Audio Asset
+License: MIT / CC0-1.0 (Original Synthesis by Ironfield Audio Engine Asset Factory)
+No commercial or copyrighted third-party audio samples were used.

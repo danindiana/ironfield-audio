@@ -1,0 +1,16 @@
+{
+  "category": "tracks",
+  "deterministic_seed": 1036,
+  "generator": "iae_asset_factory v0.1.0",
+  "license": "MIT",
+  "origin": "original_procedural_iae",
+  "package_id": "tracks_rubber_padded",
+  "processing_history": [
+    "procedural_synthesis_48khz",
+    "dc_removal",
+    "equal_power_loop_crossfade",
+    "peak_normalization_-1.8dbfs",
+    "fft_spectral_and_loudness_qa"
+  ],
+  "schema_version": 1
+}

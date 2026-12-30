@@ -1,0 +1,27 @@
+{
+  "category": "wheels",
+  "channels": 1,
+  "files": [
+    {
+      "duration_sec": 0.5166666666666667,
+      "loop_end_frame": 24799,
+      "loop_start_frame": 0,
+      "loopable": true,
+      "lufs_approx": -16.006534576416016,
+      "peak_dbfs": -1.800000786781311,
+      "relative_path": "samples/wheel_loop.wav",
+      "rms_dbfs": -12.36402416229248,
+      "role": "wheel_loop",
+      "runtime_path": "runtime/wheel_loop.wav",
+      "sha256": "6753c4e70cd7b14e1227c7dbf2194321b90e3cb579c98f7d65be3b9015040928"
+    }
+  ],
+  "license": "MIT",
+  "package_id": "wheels_armored_asphalt",
+  "profile_path": "profile.json",
+  "provenance_path": "provenance.json",
+  "quality_report_path": "quality_report.json",
+  "sample_rate_hz": 48000,
+  "schema_version": 1,
+  "version": "v1"
+}

@@ -1,0 +1,27 @@
+{
+  "category": "transmissions",
+  "channels": 1,
+  "files": [
+    {
+      "duration_sec": 0.4666666666666667,
+      "loop_end_frame": 22399,
+      "loop_start_frame": 0,
+      "loopable": true,
+      "lufs_approx": -8.12287425994873,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/transmission_loop.wav",
+      "rms_dbfs": -7.603793144226074,
+      "role": "transmission_loop",
+      "runtime_path": "runtime/transmission_loop.wav",
+      "sha256": "0ac0b077c629bfb3a09481afcb964b3d817fc3a3787ac764619b1974f0e2a713"
+    }
+  ],
+  "license": "MIT",
+  "package_id": "trans_truck_split",
+  "profile_path": "profile.json",
+  "provenance_path": "provenance.json",
+  "quality_report_path": "quality_report.json",
+  "sample_rate_hz": 48000,
+  "schema_version": 1,
+  "version": "v1"
+}

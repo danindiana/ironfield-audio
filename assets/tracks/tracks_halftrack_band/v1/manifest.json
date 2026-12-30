@@ -1,0 +1,27 @@
+{
+  "category": "tracks",
+  "channels": 1,
+  "files": [
+    {
+      "duration_sec": 0.5166666666666667,
+      "loop_end_frame": 24799,
+      "loop_start_frame": 0,
+      "loopable": true,
+      "lufs_approx": -16.389514923095703,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/track_loop.wav",
+      "rms_dbfs": -15.886406898498535,
+      "role": "track_loop",
+      "runtime_path": "runtime/track_loop.wav",
+      "sha256": "b7f931729b6177a98169259d729756035c794b5d266eb6095aee37e3fb75bb99"
+    }
+  ],
+  "license": "MIT",
+  "package_id": "tracks_halftrack_band",
+  "profile_path": "profile.json",
+  "provenance_path": "provenance.json",
+  "quality_report_path": "quality_report.json",
+  "sample_rate_hz": 48000,
+  "schema_version": 1,
+  "version": "v1"
+}

@@ -1,0 +1,27 @@
+{
+  "category": "effects",
+  "channels": 1,
+  "files": [
+    {
+      "duration_sec": 0.55,
+      "loop_end_frame": 0,
+      "loop_start_frame": 0,
+      "loopable": false,
+      "lufs_approx": -23.465715408325195,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/impact_surface_3.wav",
+      "rms_dbfs": -26.53162956237793,
+      "role": "impact",
+      "runtime_path": "runtime/impact_surface_3.wav",
+      "sha256": "d03f08da300bfe4f67fb7dc32f52c18abb46cca5869e480720f2491d760f0aa6"
+    }
+  ],
+  "license": "MIT",
+  "package_id": "impact_surface_3",
+  "profile_path": "profile.json",
+  "provenance_path": "provenance.json",
+  "quality_report_path": "quality_report.json",
+  "sample_rate_hz": 48000,
+  "schema_version": 1,
+  "version": "v1"
+}

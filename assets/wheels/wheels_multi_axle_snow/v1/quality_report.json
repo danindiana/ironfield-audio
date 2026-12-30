@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": -0.0037144168745726347,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -16.806997299194336,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/wheel_loop.wav",
+      "rms_dbfs": -12.230823516845703,
+      "role": "wheel_loop",
+      "spectral_centroid_hz": 8321.015625,
+      "transient_crest_db": 10.43082332611084
+    }
+  ],
+  "package_id": "wheels_multi_axle_snow",
+  "schema_version": 1
+}

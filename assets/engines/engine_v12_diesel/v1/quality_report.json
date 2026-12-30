@@ -1,0 +1,35 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": -0.0010309627978131175,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -11.545442581176758,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_idle.wav",
+      "rms_dbfs": -8.2884521484375,
+      "role": "engine_idle",
+      "spectral_centroid_hz": 1445.815185546875,
+      "transient_crest_db": 6.488451957702637
+    },
+    {
+      "clipped": false,
+      "dc_offset": 0.00011460803943919018,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -10.751286506652832,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_load_high.wav",
+      "rms_dbfs": -10.064542770385742,
+      "role": "engine_load_high",
+      "spectral_centroid_hz": 1726.4510498046875,
+      "transient_crest_db": 8.264542579650879
+    }
+  ],
+  "package_id": "engine_v12_diesel",
+  "schema_version": 1
+}

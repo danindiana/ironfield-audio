@@ -1,0 +1,40 @@
+{
+  "category": "engines",
+  "channels": 1,
+  "files": [
+    {
+      "duration_sec": 0.5666458333333333,
+      "loop_end_frame": 27198,
+      "loop_start_frame": 0,
+      "loopable": true,
+      "lufs_approx": -11.545442581176758,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_idle.wav",
+      "rms_dbfs": -8.2884521484375,
+      "role": "engine_idle",
+      "runtime_path": "runtime/engine_idle.wav",
+      "sha256": "8b79676490b9836a0a3f3f4b27bbf9f8e317cec890989fc2027eb3decda1e1ba"
+    },
+    {
+      "duration_sec": 0.5666458333333333,
+      "loop_end_frame": 27198,
+      "loop_start_frame": 0,
+      "loopable": true,
+      "lufs_approx": -10.751286506652832,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_load_high.wav",
+      "rms_dbfs": -10.064542770385742,
+      "role": "engine_load_high",
+      "runtime_path": "runtime/engine_load_high.wav",
+      "sha256": "24b30167c6ad59bfd06eda9604a95375509621b4fb3eb5973291a7e8b59052aa"
+    }
+  ],
+  "license": "MIT",
+  "package_id": "engine_v12_diesel",
+  "profile_path": "profile.json",
+  "provenance_path": "provenance.json",
+  "quality_report_path": "quality_report.json",
+  "sample_rate_hz": 48000,
+  "schema_version": 1,
+  "version": "v1"
+}

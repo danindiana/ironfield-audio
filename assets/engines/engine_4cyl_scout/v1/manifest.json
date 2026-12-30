@@ -1,0 +1,40 @@
+{
+  "category": "engines",
+  "channels": 1,
+  "files": [
+    {
+      "duration_sec": 0.5666458333333333,
+      "loop_end_frame": 27198,
+      "loop_start_frame": 0,
+      "loopable": true,
+      "lufs_approx": -17.81555938720703,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_idle.wav",
+      "rms_dbfs": -8.312274932861328,
+      "role": "engine_idle",
+      "runtime_path": "runtime/engine_idle.wav",
+      "sha256": "c1ab6b6fee560935d41d580907c83b5a3347f511ed0b8eace548c8b5b2660565"
+    },
+    {
+      "duration_sec": 0.5666458333333333,
+      "loop_end_frame": 27198,
+      "loop_start_frame": 0,
+      "loopable": true,
+      "lufs_approx": -10.845460891723633,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_load_high.wav",
+      "rms_dbfs": -9.781669616699219,
+      "role": "engine_load_high",
+      "runtime_path": "runtime/engine_load_high.wav",
+      "sha256": "02c384a0f8ad57f4d0e31e579fda22c2d4b5b1ebe3bf67f45de519dee97e1ad9"
+    }
+  ],
+  "license": "MIT",
+  "package_id": "engine_4cyl_scout",
+  "profile_path": "profile.json",
+  "provenance_path": "provenance.json",
+  "quality_report_path": "quality_report.json",
+  "sample_rate_hz": 48000,
+  "schema_version": 1,
+  "version": "v1"
+}

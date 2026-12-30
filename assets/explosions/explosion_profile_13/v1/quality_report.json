@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": -0.00046972063137218356,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -19.60310935974121,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/explosion_profile_13.wav",
+      "rms_dbfs": -17.094711303710938,
+      "role": "explosion",
+      "spectral_centroid_hz": 6565.71728515625,
+      "transient_crest_db": 15.294711112976074
+    }
+  ],
+  "package_id": "explosion_profile_13",
+  "schema_version": 1
+}

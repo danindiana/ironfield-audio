@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.00012655281170736998,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -18.575834274291992,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/track_loop.wav",
+      "rms_dbfs": -18.126379013061523,
+      "role": "track_loop",
+      "spectral_centroid_hz": 3362.330322265625,
+      "transient_crest_db": 16.326379776000977
+    }
+  ],
+  "package_id": "tracks_rubber_padded",
+  "schema_version": 1
+}

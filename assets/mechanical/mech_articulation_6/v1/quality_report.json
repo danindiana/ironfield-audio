@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.000288439157884568,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -7.528125286102295,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/mech_articulation_6.wav",
+      "rms_dbfs": -7.046494483947754,
+      "role": "mechanical",
+      "spectral_centroid_hz": 8641.052734375,
+      "transient_crest_db": 5.246494293212891
+    }
+  ],
+  "package_id": "mech_articulation_6",
+  "schema_version": 1
+}

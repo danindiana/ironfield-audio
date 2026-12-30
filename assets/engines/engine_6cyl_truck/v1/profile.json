@@ -1,0 +1,6 @@
+{
+  "cylinders": 6,
+  "engine_id": "engine_6cyl_truck",
+  "idle_rpm": 600.0,
+  "max_rpm": 2400.0
+}

@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.0012247762642800808,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -14.919663429260254,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/wheel_loop.wav",
+      "rms_dbfs": -11.893102645874023,
+      "role": "wheel_loop",
+      "spectral_centroid_hz": 7747.88330078125,
+      "transient_crest_db": 10.09310245513916
+    }
+  ],
+  "package_id": "wheels_truck_dirt",
+  "schema_version": 1
+}

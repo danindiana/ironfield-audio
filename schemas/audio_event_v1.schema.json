@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ironfield.local/schemas/audio_event_v1.schema.json",
+  "title": "Ironfield Audio Engine Event Schema v1",
+  "type": "object",
+  "required": ["contract_version", "sequence_id", "sim_time_sec", "event_type", "entity_id"],
+  "properties": {
+    "contract_version": { "type": "integer", "const": 1 },
+    "sequence_id": { "type": "integer", "minimum": 0 },
+    "sim_time_sec": { "type": "number", "minimum": 0.0 },
+    "entity_id": { "type": "integer", "minimum": 0 },
+    "component_id": { "type": "integer", "minimum": 0 },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "EntitySpawned", "EntityRemoved",
+        "EngineStarted", "EngineStopped", "EngineStateUpdated",
+        "VehicleMotionUpdated", "TerrainMaterialChanged", "GearChanged",
+        "ArticulationStarted", "ArticulationStopped",
+        "GameplayDischarge", "GameplayImpact", "ExplosionVisualCreated",
+        "BuildingStateChanged", "VehicleComponentDamaged",
+        "VehicleIgnited", "VehicleFireExtinguished",
+        "WeatherStateChanged", "ListenerChanged", "DialogueRequested"
+      ]
+    },
+    "position": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "velocity": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "forward": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "profile_id": { "type": "string" },
+    "payload": { "type": "object" }
+  }
+}

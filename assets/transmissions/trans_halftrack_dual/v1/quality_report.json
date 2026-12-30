@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": -6.136956471891608e-06,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -6.35543966293335,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/transmission_loop.wav",
+      "rms_dbfs": -6.039717197418213,
+      "role": "transmission_loop",
+      "spectral_centroid_hz": 927.881591796875,
+      "transient_crest_db": 4.23971700668335
+    }
+  ],
+  "package_id": "trans_halftrack_dual",
+  "schema_version": 1
+}

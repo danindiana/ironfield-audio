@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.02180466428399086,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -19.752605438232422,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/weather_layer_13.wav",
+      "rms_dbfs": -13.424970626831055,
+      "role": "weather",
+      "spectral_centroid_hz": 1126.480224609375,
+      "transient_crest_db": 11.624970436096191
+    }
+  ],
+  "package_id": "weather_layer_13",
+  "schema_version": 1
+}

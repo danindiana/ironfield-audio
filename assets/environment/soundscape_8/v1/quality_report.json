@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": -0.002581110456958413,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -14.647262573242188,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/soundscape_8.wav",
+      "rms_dbfs": -14.385717391967773,
+      "role": "soundscape_loop",
+      "spectral_centroid_hz": 4402.0,
+      "transient_crest_db": 12.58571720123291
+    }
+  ],
+  "package_id": "soundscape_8",
+  "schema_version": 1
+}

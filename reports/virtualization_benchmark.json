@@ -1,0 +1,62 @@
+{
+  "benchmark": "iae_virtualization_stress",
+  "block_frames": 256,
+  "note": "Measured synthetic CPU engineering workloads (not guaranteed universal real-time claims).",
+  "sample_rate_hz": 48000,
+  "workloads": [
+    {
+      "active_clusters": 8,
+      "avg_callback_us": 737.1468066666675,
+      "blocks_rendered": 300,
+      "callback_budget_us": 5333.333333333333,
+      "cpu_load_percent": 13.821502625000019,
+      "deadline_misses": 0,
+      "estimated_memory_bytes": 2410680,
+      "event_push_avg_ns": 64.23760330578513,
+      "full_fidelity_voices": 24,
+      "inactive_virtual_sources": 0,
+      "intermediate_voices": 14,
+      "logical_sources": 100,
+      "master_peak_linear": 0.7526943683624268,
+      "max_callback_us": 1080.129,
+      "p95_callback_us": 968.26,
+      "underruns": 0
+    },
+    {
+      "active_clusters": 8,
+      "avg_callback_us": 740.9083900000005,
+      "blocks_rendered": 300,
+      "callback_budget_us": 5333.333333333333,
+      "cpu_load_percent": 13.89203231250001,
+      "deadline_misses": 0,
+      "estimated_memory_bytes": 2410680,
+      "event_push_avg_ns": 29.579338842975208,
+      "full_fidelity_voices": 24,
+      "inactive_virtual_sources": 0,
+      "intermediate_voices": 14,
+      "logical_sources": 1000,
+      "master_peak_linear": 0.7762512564659119,
+      "max_callback_us": 839.149,
+      "p95_callback_us": 812.84,
+      "underruns": 0
+    },
+    {
+      "active_clusters": 8,
+      "avg_callback_us": 923.8727666666665,
+      "blocks_rendered": 300,
+      "callback_budget_us": 5333.333333333333,
+      "cpu_load_percent": 17.322614374999997,
+      "deadline_misses": 0,
+      "estimated_memory_bytes": 2410680,
+      "event_push_avg_ns": 35.65619834710744,
+      "full_fidelity_voices": 24,
+      "inactive_virtual_sources": 5811,
+      "intermediate_voices": 14,
+      "logical_sources": 10000,
+      "master_peak_linear": 0.7762696743011475,
+      "max_callback_us": 1033.402,
+      "p95_callback_us": 991.174,
+      "underruns": 0
+    }
+  ]
+}

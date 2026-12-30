@@ -1,0 +1,35 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.0006827231263741851,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -12.007081985473633,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_idle.wav",
+      "rms_dbfs": -8.429201126098633,
+      "role": "engine_idle",
+      "spectral_centroid_hz": 1319.620849609375,
+      "transient_crest_db": 6.6292009353637695
+    },
+    {
+      "clipped": false,
+      "dc_offset": 0.0004806908837053925,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -9.756516456604004,
+      "passed": true,
+      "peak_dbfs": -1.800000786781311,
+      "relative_path": "samples/engine_load_high.wav",
+      "rms_dbfs": -9.052679061889648,
+      "role": "engine_load_high",
+      "spectral_centroid_hz": 1711.1300048828125,
+      "transient_crest_db": 7.252678394317627
+    }
+  ],
+  "package_id": "engine_v12_heavy",
+  "schema_version": 1
+}

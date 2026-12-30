@@ -1,0 +1,40 @@
+{
+  "category": "engines",
+  "channels": 1,
+  "files": [
+    {
+      "duration_sec": 0.5666458333333333,
+      "loop_end_frame": 27198,
+      "loop_start_frame": 0,
+      "loopable": true,
+      "lufs_approx": -11.59835433959961,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_idle.wav",
+      "rms_dbfs": -8.10084056854248,
+      "role": "engine_idle",
+      "runtime_path": "runtime/engine_idle.wav",
+      "sha256": "27ea75a09f83e9e4b37b9b4ed6f085537b6a88f4e0157196e79910fa48edcded"
+    },
+    {
+      "duration_sec": 0.5666458333333333,
+      "loop_end_frame": 27198,
+      "loop_start_frame": 0,
+      "loopable": true,
+      "lufs_approx": -10.674613952636719,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_load_high.wav",
+      "rms_dbfs": -9.992575645446777,
+      "role": "engine_load_high",
+      "runtime_path": "runtime/engine_load_high.wav",
+      "sha256": "5da2709011c6d36ffed42cfe2f2e1cfabe37a9fe4eeaf60dfa10b56c98e73540"
+    }
+  ],
+  "license": "MIT",
+  "package_id": "engine_radial_fast_td",
+  "profile_path": "profile.json",
+  "provenance_path": "provenance.json",
+  "quality_report_path": "quality_report.json",
+  "sample_rate_hz": 48000,
+  "schema_version": 1,
+  "version": "v1"
+}

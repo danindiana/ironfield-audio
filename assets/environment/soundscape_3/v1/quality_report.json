@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": -0.0015031553339213133,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -17.934968948364258,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/soundscape_3.wav",
+      "rms_dbfs": -18.285104751586914,
+      "role": "soundscape_loop",
+      "spectral_centroid_hz": 5411.916015625,
+      "transient_crest_db": 16.485105514526367
+    }
+  ],
+  "package_id": "soundscape_3",
+  "schema_version": 1
+}

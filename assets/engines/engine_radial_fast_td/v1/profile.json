@@ -1,0 +1,6 @@
+{
+  "cylinders": 9,
+  "engine_id": "engine_radial_fast_td",
+  "idle_rpm": 720.0,
+  "max_rpm": 2900.0
+}

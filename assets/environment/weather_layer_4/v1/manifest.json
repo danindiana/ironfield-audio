@@ -1,0 +1,27 @@
+{
+  "category": "environment",
+  "channels": 2,
+  "files": [
+    {
+      "duration_sec": 0.5666458333333333,
+      "loop_end_frame": 27198,
+      "loop_start_frame": 0,
+      "loopable": true,
+      "lufs_approx": -16.674531936645508,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/weather_layer_4.wav",
+      "rms_dbfs": -16.098405838012695,
+      "role": "weather",
+      "runtime_path": "runtime/weather_layer_4.wav",
+      "sha256": "1f158b6c06bf420694b4aebaf7bd8003c9e4f0c9979160847f9403bb7ce10490"
+    }
+  ],
+  "license": "MIT",
+  "package_id": "weather_layer_4",
+  "profile_path": "profile.json",
+  "provenance_path": "provenance.json",
+  "quality_report_path": "quality_report.json",
+  "sample_rate_hz": 48000,
+  "schema_version": 1,
+  "version": "v1"
+}

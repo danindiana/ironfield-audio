@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.00016808543296065181,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -16.006534576416016,
+      "passed": true,
+      "peak_dbfs": -1.800000786781311,
+      "relative_path": "samples/wheel_loop.wav",
+      "rms_dbfs": -12.36402416229248,
+      "role": "wheel_loop",
+      "spectral_centroid_hz": 7813.59228515625,
+      "transient_crest_db": 10.5640230178833
+    }
+  ],
+  "package_id": "wheels_armored_asphalt",
+  "schema_version": 1
+}

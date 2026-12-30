@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.0002824998809956014,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -6.461523056030273,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/transmission_loop.wav",
+      "rms_dbfs": -6.067505359649658,
+      "role": "transmission_loop",
+      "spectral_centroid_hz": 853.0775756835938,
+      "transient_crest_db": 4.267505168914795
+    }
+  ],
+  "package_id": "trans_medium_synchro",
+  "schema_version": 1
+}

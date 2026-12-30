@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.0010797384893521667,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -16.495969772338867,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/ui_cue_2.wav",
+      "rms_dbfs": -16.03964614868164,
+      "role": "interface",
+      "spectral_centroid_hz": 831.6773071289063,
+      "transient_crest_db": 14.239645957946777
+    }
+  ],
+  "package_id": "ui_cue_2",
+  "schema_version": 1
+}

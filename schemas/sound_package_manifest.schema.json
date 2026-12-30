@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ironfield.local/schemas/sound_package_manifest.schema.json",
+  "title": "Ironfield Sound Package Manifest Schema v1",
+  "type": "object",
+  "required": [
+    "schema_version", "package_id", "category", "version", "license",
+    "sample_rate_hz", "channels", "files", "provenance_path", "quality_report_path"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "package_id": { "type": "string", "minLength": 1 },
+    "category": { "type": "string" },
+    "version": { "type": "string" },
+    "license": { "type": "string" },
+    "sample_rate_hz": { "type": "integer", "minimum": 8000, "maximum": 192000 },
+    "channels": { "type": "integer", "minimum": 1, "maximum": 8 },
+    "provenance_path": { "type": "string" },
+    "profile_path": { "type": "string" },
+    "quality_report_path": { "type": "string" },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["role", "relative_path", "sha256", "duration_sec", "peak_dbfs", "rms_dbfs", "lufs_approx", "loopable"],
+        "properties": {
+          "role": { "type": "string" },
+          "relative_path": { "type": "string" },
+          "runtime_path": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "duration_sec": { "type": "number", "exclusiveMinimum": 0 },
+          "peak_dbfs": { "type": "number", "maximum": 0.0 },
+          "rms_dbfs": { "type": "number" },
+          "lufs_approx": { "type": "number" },
+          "loopable": { "type": "boolean" },
+          "loop_start_frame": { "type": "integer", "minimum": 0 },
+          "loop_end_frame": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

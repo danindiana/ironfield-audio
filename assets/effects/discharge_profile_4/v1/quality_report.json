@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.00011784520029323176,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -22.727754592895508,
+      "passed": true,
+      "peak_dbfs": -1.799999475479126,
+      "relative_path": "samples/discharge_profile_4.wav",
+      "rms_dbfs": -21.270578384399414,
+      "role": "discharge",
+      "spectral_centroid_hz": 1633.4718017578125,
+      "transient_crest_db": 19.470579147338867
+    }
+  ],
+  "package_id": "discharge_profile_4",
+  "schema_version": 1
+}

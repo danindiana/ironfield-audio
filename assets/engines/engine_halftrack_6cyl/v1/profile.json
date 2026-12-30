@@ -1,0 +1,6 @@
+{
+  "cylinders": 6,
+  "engine_id": "engine_halftrack_6cyl",
+  "idle_rpm": 700.0,
+  "max_rpm": 2900.0
+}

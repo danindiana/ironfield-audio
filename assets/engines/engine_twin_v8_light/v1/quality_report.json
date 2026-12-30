@@ -1,0 +1,35 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 6.968066736590117e-05,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -11.851763725280762,
+      "passed": true,
+      "peak_dbfs": -1.799999475479126,
+      "relative_path": "samples/engine_idle.wav",
+      "rms_dbfs": -7.845512390136719,
+      "role": "engine_idle",
+      "spectral_centroid_hz": 1235.7725830078125,
+      "transient_crest_db": 6.045513153076172
+    },
+    {
+      "clipped": false,
+      "dc_offset": -0.0013590428279712796,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -8.963410377502441,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_load_high.wav",
+      "rms_dbfs": -8.274457931518555,
+      "role": "engine_load_high",
+      "spectral_centroid_hz": 1557.6031494140625,
+      "transient_crest_db": 6.474457740783691
+    }
+  ],
+  "package_id": "engine_twin_v8_light",
+  "schema_version": 1
+}

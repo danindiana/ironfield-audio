@@ -1,0 +1,27 @@
+{
+  "category": "effects",
+  "channels": 1,
+  "files": [
+    {
+      "duration_sec": 0.5666458333333333,
+      "loop_end_frame": 27198,
+      "loop_start_frame": 0,
+      "loopable": true,
+      "lufs_approx": -19.56645393371582,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/fire_damage_2.wav",
+      "rms_dbfs": -17.864795684814453,
+      "role": "fire_loop",
+      "runtime_path": "runtime/fire_damage_2.wav",
+      "sha256": "5298215020220ea5be04e9ce53280b798f40161673acdd0d5a104446f295d912"
+    }
+  ],
+  "license": "MIT",
+  "package_id": "fire_damage_2",
+  "profile_path": "profile.json",
+  "provenance_path": "provenance.json",
+  "quality_report_path": "quality_report.json",
+  "sample_rate_hz": 48000,
+  "schema_version": 1,
+  "version": "v1"
+}

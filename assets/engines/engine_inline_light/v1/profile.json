@@ -1,0 +1,6 @@
+{
+  "cylinders": 6,
+  "engine_id": "engine_inline_light",
+  "idle_rpm": 800.0,
+  "max_rpm": 3400.0
+}

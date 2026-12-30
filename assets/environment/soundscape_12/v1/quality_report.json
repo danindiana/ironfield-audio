@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": -0.00232333829626441,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -17.460176467895508,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/soundscape_12.wav",
+      "rms_dbfs": -14.629194259643555,
+      "role": "soundscape_loop",
+      "spectral_centroid_hz": 6047.23583984375,
+      "transient_crest_db": 12.829194068908691
+    }
+  ],
+  "package_id": "soundscape_12",
+  "schema_version": 1
+}

@@ -1,0 +1,35 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.005737474653869867,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -13.899998664855957,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_idle.wav",
+      "rms_dbfs": -7.511085510253906,
+      "role": "engine_idle",
+      "spectral_centroid_hz": 1203.908935546875,
+      "transient_crest_db": 5.711085319519043
+    },
+    {
+      "clipped": false,
+      "dc_offset": 0.00038514885818585753,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -10.457046508789063,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_load_high.wav",
+      "rms_dbfs": -9.649890899658203,
+      "role": "engine_load_high",
+      "spectral_centroid_hz": 1305.24267578125,
+      "transient_crest_db": 7.84989070892334
+    }
+  ],
+  "package_id": "engine_6cyl_armored_car",
+  "schema_version": 1
+}

@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.00013924519589636475,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -19.060758590698242,
+      "passed": true,
+      "peak_dbfs": -1.800000786781311,
+      "relative_path": "samples/track_loop.wav",
+      "rms_dbfs": -18.678184509277344,
+      "role": "track_loop",
+      "spectral_centroid_hz": 3905.2734375,
+      "transient_crest_db": 16.878183364868164
+    }
+  ],
+  "package_id": "tracks_engineering_dozer",
+  "schema_version": 1
+}

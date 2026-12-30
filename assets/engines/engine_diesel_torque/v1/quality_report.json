@@ -1,0 +1,35 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.00874831061810255,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -16.63975715637207,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_idle.wav",
+      "rms_dbfs": -8.031872749328613,
+      "role": "engine_idle",
+      "spectral_centroid_hz": 1289.564453125,
+      "transient_crest_db": 6.23187255859375
+    },
+    {
+      "clipped": false,
+      "dc_offset": 0.0025160927325487137,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -9.902591705322266,
+      "passed": true,
+      "peak_dbfs": -1.799999475479126,
+      "relative_path": "samples/engine_load_high.wav",
+      "rms_dbfs": -8.635181427001953,
+      "role": "engine_load_high",
+      "spectral_centroid_hz": 1463.1761474609375,
+      "transient_crest_db": 6.835182189941406
+    }
+  ],
+  "package_id": "engine_diesel_torque",
+  "schema_version": 1
+}

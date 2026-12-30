@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.00026273628463968635,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -6.010656356811523,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/transmission_loop.wav",
+      "rms_dbfs": -5.969783782958984,
+      "role": "transmission_loop",
+      "spectral_centroid_hz": 1132.5740966796875,
+      "transient_crest_db": 4.169783592224121
+    }
+  ],
+  "package_id": "trans_light_manual",
+  "schema_version": 1
+}

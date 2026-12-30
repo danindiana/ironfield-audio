@@ -1,0 +1,27 @@
+{
+  "category": "mechanical",
+  "channels": 1,
+  "files": [
+    {
+      "duration_sec": 0.36666666666666664,
+      "loop_end_frame": 17599,
+      "loop_start_frame": 0,
+      "loopable": true,
+      "lufs_approx": -7.528125286102295,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/mech_articulation_6.wav",
+      "rms_dbfs": -7.046494483947754,
+      "role": "mechanical",
+      "runtime_path": "runtime/mech_articulation_6.wav",
+      "sha256": "a44e8c0780e4b39ba530236214bb0c62f86b1ddc93bb0df53f9891dc3067393e"
+    }
+  ],
+  "license": "MIT",
+  "package_id": "mech_articulation_6",
+  "profile_path": "profile.json",
+  "provenance_path": "provenance.json",
+  "quality_report_path": "quality_report.json",
+  "sample_rate_hz": 48000,
+  "schema_version": 1,
+  "version": "v1"
+}

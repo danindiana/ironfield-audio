@@ -1,0 +1,27 @@
+{
+  "category": "explosions",
+  "channels": 1,
+  "files": [
+    {
+      "duration_sec": 1.1,
+      "loop_end_frame": 0,
+      "loop_start_frame": 0,
+      "loopable": false,
+      "lufs_approx": -18.69594955444336,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/explosion_profile_12.wav",
+      "rms_dbfs": -14.384149551391602,
+      "role": "explosion",
+      "runtime_path": "runtime/explosion_profile_12.wav",
+      "sha256": "58c45256a2255bf98e0d63be7881473b5e0fe53659bbca45790f3cc358d89ba3"
+    }
+  ],
+  "license": "MIT",
+  "package_id": "explosion_profile_12",
+  "profile_path": "profile.json",
+  "provenance_path": "provenance.json",
+  "quality_report_path": "quality_report.json",
+  "sample_rate_hz": 48000,
+  "schema_version": 1,
+  "version": "v1"
+}

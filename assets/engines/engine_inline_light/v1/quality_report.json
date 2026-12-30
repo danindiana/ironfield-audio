@@ -1,0 +1,35 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": 0.00048130357754416764,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -13.544808387756348,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_idle.wav",
+      "rms_dbfs": -7.457559108734131,
+      "role": "engine_idle",
+      "spectral_centroid_hz": 984.2291870117188,
+      "transient_crest_db": 5.657558917999268
+    },
+    {
+      "clipped": false,
+      "dc_offset": -0.00014311396807897836,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -10.111597061157227,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_load_high.wav",
+      "rms_dbfs": -9.320257186889648,
+      "role": "engine_load_high",
+      "spectral_centroid_hz": 1308.67529296875,
+      "transient_crest_db": 7.520256996154785
+    }
+  ],
+  "package_id": "engine_inline_light",
+  "schema_version": 1
+}

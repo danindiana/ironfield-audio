@@ -1,0 +1,21 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": -0.0024597933515906334,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -19.29279136657715,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/fire_damage_4.wav",
+      "rms_dbfs": -18.010276794433594,
+      "role": "fire_loop",
+      "spectral_centroid_hz": 9565.7822265625,
+      "transient_crest_db": 16.210277557373047
+    }
+  ],
+  "package_id": "fire_damage_4",
+  "schema_version": 1
+}

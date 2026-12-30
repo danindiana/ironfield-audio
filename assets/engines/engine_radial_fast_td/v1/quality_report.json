@@ -1,0 +1,35 @@
+{
+  "all_passed": true,
+  "clips": [
+    {
+      "clipped": false,
+      "dc_offset": -0.0005748515832237899,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -11.59835433959961,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_idle.wav",
+      "rms_dbfs": -8.10084056854248,
+      "role": "engine_idle",
+      "spectral_centroid_hz": 1226.0460205078125,
+      "transient_crest_db": 6.300840377807617
+    },
+    {
+      "clipped": false,
+      "dc_offset": -6.698554352624342e-05,
+      "has_nan_or_inf": false,
+      "loop_seam_delta": 0.0,
+      "lufs_approx": -10.674613952636719,
+      "passed": true,
+      "peak_dbfs": -1.8000000715255737,
+      "relative_path": "samples/engine_load_high.wav",
+      "rms_dbfs": -9.992575645446777,
+      "role": "engine_load_high",
+      "spectral_centroid_hz": 1578.4854736328125,
+      "transient_crest_db": 8.192575454711914
+    }
+  ],
+  "package_id": "engine_radial_fast_td",
+  "schema_version": 1
+}

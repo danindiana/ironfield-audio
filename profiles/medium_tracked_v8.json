@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "profile_id": "medium_tracked_v8",
+  "display_name": "Medium Tracked V8 Gasoline",
+  "compatible_engine_ids": ["engine_v8_medium", "engine_twin_v8_light", "engine_radial_fast_td"],
+  "engine_archetype": "heavy_gasoline",
+  "locomotion_archetype": "tracked",
+  "engine": {
+    "cylinders": 8,
+    "stroke_cycle": 4,
+    "idle_rpm": 680,
+    "max_rpm": 2750,
+    "base_gain_db": 0.0,
+    "harmonic_weights": [0.48, 1.0, 0.72, 0.48, 0.28, 0.18],
+    "exhaust_cutoff_hz": 740,
+    "intake_brightness": 0.44,
+    "mechanical_clatter": 0.46,
+    "cooling_fan_gain": 0.26,
+    "turbo_whine_gain": 0.05
+  },
+  "transmission": { "whine_gain": 0.28, "whine_base_hz": 520, "shift_clunk_gain": 0.55, "brake_squeal_hz": 1720 },
+  "locomotion": { "track_clatter_gain": 0.68, "track_pitch_m": 0.15, "wheel_roll_gain": 0.10, "suspension_creak_gain": 0.42, "terrain_interaction_gain": 0.52 },
+  "articulation": { "turret_motor_hz": 225, "turret_gain": 0.48, "elevation_motor_hz": 320, "elevation_gain": 0.35, "hatch_clank_gain": 0.52 },
+  "interior_filter": { "exterior_lowpass_hz": 1450, "hull_resonance_hz": 115, "hull_resonance_q": 2.4, "interior_engine_boost_db": 4.0 },
+  "emitters": {
+    "engine_local_pos": [-1.6, 1.0, 0.0],
+    "exhaust_local_pos": [-2.8, 1.1, 0.5],
+    "turret_local_pos": [0.2, 2.2, 0.0],
+    "left_track_local_pos": [0.0, 0.45, -1.35],
+    "right_track_local_pos": [0.0, 0.45, 1.35]
+  }
+}

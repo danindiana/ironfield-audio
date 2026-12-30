@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "profile_id": "halftrack_6cyl",
+  "display_name": "Half-Track Armored Carrier 6-Cylinder",
+  "compatible_engine_ids": ["engine_halftrack_6cyl"],
+  "engine_archetype": "heavy_gasoline",
+  "locomotion_archetype": "halftrack",
+  "engine": {
+    "cylinders": 6,
+    "stroke_cycle": 4,
+    "idle_rpm": 700,
+    "max_rpm": 2900,
+    "base_gain_db": -1.5,
+    "harmonic_weights": [0.42, 1.0, 0.64, 0.42, 0.24, 0.14],
+    "exhaust_cutoff_hz": 860,
+    "intake_brightness": 0.42,
+    "mechanical_clatter": 0.42,
+    "cooling_fan_gain": 0.22,
+    "turbo_whine_gain": 0.0
+  },
+  "transmission": { "whine_gain": 0.24, "whine_base_hz": 540, "shift_clunk_gain": 0.48, "brake_squeal_hz": 1820 },
+  "locomotion": { "track_clatter_gain": 0.46, "track_pitch_m": 0.13, "wheel_roll_gain": 0.42, "suspension_creak_gain": 0.36, "terrain_interaction_gain": 0.58 },
+  "articulation": { "turret_motor_hz": 340, "turret_gain": 0.22, "elevation_motor_hz": 410, "elevation_gain": 0.18, "hatch_clank_gain": 0.45 },
+  "interior_filter": { "exterior_lowpass_hz": 3600, "hull_resonance_hz": 135, "hull_resonance_q": 1.6, "interior_engine_boost_db": 2.5 },
+  "emitters": {
+    "engine_local_pos": [1.8, 1.0, 0.0],
+    "exhaust_local_pos": [-1.2, 0.8, 0.9],
+    "turret_local_pos": [0.4, 2.0, 0.0],
+    "left_track_local_pos": [-1.1, 0.4, -1.0],
+    "right_track_local_pos": [-1.1, 0.4, 1.0]
+  }
+}
