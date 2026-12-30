@@ -70,6 +70,8 @@ void EffectsAudioEngine::trigger_discharge(uint32_t entity_id, const Vec3& pos,
   v->body_filter.configure(dsp::BiquadFilter::Type::LowPass, sample_rate_, body_fc, 0.9f);
   v->debris_filter.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_, 1800.0f, 1.2f);
   v->spatial_proc.reset();
+  v->sample_clip = discharge_clips_[static_cast<size_t>(v->subtype)];
+  v->sample_cursor = 0.0;
 }
 
 void EffectsAudioEngine::trigger_impact(uint32_t entity_id, const Vec3& pos,
@@ -85,7 +87,12 @@ void EffectsAudioEngine::trigger_impact(uint32_t entity_id, const Vec3& pos,
   v->velocity = {0.0f, 0.0f, 0.0f};
   v->age_sec = 0.0f;
   v->subtype = static_cast<int>(surface);
-  v->duration_sec = (surface == ImpactSurface::StructuralCollapse) ? 2.4f : 0.75f;
+  v->duration_sec = (surface == ImpactSurface::StructuralCollapse)
+                        ? 2.4f
+                        : ((surface == ImpactSurface::Ricochet ||
+                            surface == ImpactSurface::ArmorPenetration)
+                               ? 1.05f
+                               : 0.75f);
   v->intensity_01 = clampf(intensity_01, 0.1f, 1.5f);
   v->spatialized = true;
   v->p0 = v->p1 = v->p2 = v->p3 = 0.0f;
@@ -96,8 +103,14 @@ void EffectsAudioEngine::trigger_impact(uint32_t entity_id, const Vec3& pos,
   v->body_filter.configure(dsp::BiquadFilter::Type::LowPass, sample_rate_,
                            (surface == ImpactSurface::Glass) ? 6500.0f : 650.0f, 0.85f);
   v->debris_filter.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_,
-                             (surface == ImpactSurface::Metallic) ? 2400.0f : 1200.0f, 1.5f);
+                             (surface == ImpactSurface::Metallic ||
+                              surface == ImpactSurface::Ricochet)
+                                 ? 2600.0f
+                                 : 1200.0f,
+                             1.5f);
   v->spatial_proc.reset();
+  v->sample_clip = nullptr;
+  v->sample_cursor = 0.0;
 }
 
 void EffectsAudioEngine::trigger_explosion(uint32_t entity_id, const Vec3& pos,
@@ -124,6 +137,8 @@ void EffectsAudioEngine::trigger_explosion(uint32_t entity_id, const Vec3& pos,
   v->body_filter.configure(dsp::BiquadFilter::Type::LowPass, sample_rate_, 180.0f, 0.9f);
   v->debris_filter.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_, 1400.0f, 0.9f);
   v->spatial_proc.reset();
+  v->sample_clip = explosion_clips_[static_cast<size_t>(std::clamp(v->subtype, 0, 3))];
+  v->sample_cursor = 0.0;
 }
 
 void EffectsAudioEngine::trigger_flyby(uint32_t entity_id, const Vec3& pos,
@@ -233,6 +248,11 @@ float EffectsAudioEngine::synth_transient_mono(TransientVoice& v,
                  (0.25f + 0.55f * interior_blend_01);
       }
       out = (crack + body + recoil) * v.intensity_01;
+      if (v.sample_clip && v.sample_cursor < static_cast<double>(v.sample_clip->frame_count)) {
+        const float samp = v.sample_clip->sample_linear(v.sample_cursor, false);
+        v.sample_cursor += 1.0;
+        out = out * 0.68f + samp * v.intensity_01 * 0.50f;
+      }
       break;
     }
 
@@ -276,6 +296,37 @@ float EffectsAudioEngine::synth_transient_mono(TransientVoice& v,
           const float plop = std::sin(t * kTwoPi * (160.0f + t * 240.0f)) * std::exp(-t * 24.0f) * 0.45f;
           const float spray = v.debris_filter.process(w) * std::exp(-t * 4.5f) * 0.85f;
           out = (plop + spray) * v.intensity_01;
+          break;
+        }
+        case ImpactSurface::Ricochet: {
+          // Sharp glancing steel strike + high-Q whistling ricochet pitch sweep
+          const float strike = std::exp(-t * 120.0f) * w * 0.95f;
+          const float sweep_hz = 2950.0f * std::exp(-t * 3.6f) + 680.0f;
+          const float ring_hz = 1780.0f;
+          v.p0 += sweep_hz * inv_sr_;
+          v.p1 += ring_hz * inv_sr_;
+          const float whistle = std::sin(v.p0 * kTwoPi) * std::exp(-t * 3.4f) * 0.62f;
+          const float ping = std::sin(v.p1 * kTwoPi) * std::exp(-t * 9.5f) * 0.45f;
+          const float shimmer = v.debris_filter.process(w) * std::exp(-t * 14.0f) * 0.35f;
+          out = (strike + whistle + ping + shimmer) * v.intensity_01;
+          break;
+        }
+        case ImpactSurface::ArmorPenetration: {
+          // Heavy kinetic steel punch + tearing shear + internal spall crunch
+          const float punch_hz = 165.0f * std::exp(-t * 9.0f) + 46.0f;
+          v.p0 += punch_hz * inv_sr_;
+          v.p1 += 920.0f * inv_sr_;
+          v.p2 += 2150.0f * inv_sr_;
+          const float thump = std::sin(v.p0 * kTwoPi) * std::exp(-t * 7.5f) * 0.85f;
+          const float shear = (std::sin(v.p1 * kTwoPi) * 0.42f +
+                               std::sin(v.p2 * kTwoPi) * 0.28f) *
+                              std::exp(-t * 11.0f);
+          const float spall = (t > 0.025f && v.rng.next_unipolar() > 0.86f)
+                                  ? (w * std::exp(-t * 7.0f) * 0.72f)
+                                  : 0.0f;
+          const float crunch = std::exp(-t * 70.0f) * w * 0.90f +
+                               v.body_filter.process(p) * std::exp(-t * 6.5f) * 0.65f;
+          out = std::tanh((thump + shear + spall + crunch) * v.intensity_01 * 0.80f);
           break;
         }
         case ImpactSurface::StructuralCollapse: {
@@ -324,6 +375,11 @@ float EffectsAudioEngine::synth_transient_mono(TransientVoice& v,
       const float yield_scale = 0.75f + 0.18f * static_cast<float>(v.subtype);
       out = std::tanh((shock * shock_scale + lf_body + mid_blast + debris) * yield_scale *
                       v.intensity_01 * 0.65f);
+      if (v.sample_clip && v.sample_cursor < static_cast<double>(v.sample_clip->frame_count)) {
+        const float samp = v.sample_clip->sample_linear(v.sample_cursor, false);
+        v.sample_cursor += 1.0;
+        out = std::tanh(out * 0.70f + samp * yield_scale * v.intensity_01 * 0.45f);
+      }
       break;
     }
 

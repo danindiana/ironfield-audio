@@ -185,13 +185,13 @@ PerspectiveAcoustics AcousticsEngine::target_for_listener(
       break;
     case CameraPerspective::TacticalOverhead:
       p.interior_blend_01 = 0.0f;
-      p.exterior_lpf_hz = 9200.0f;
-      p.local_engine_boost_db = -6.0f;
+      p.exterior_lpf_hz = 11500.0f;
+      p.local_engine_boost_db = -3.0f;
       p.hull_resonance_gain = 0.0f;
-      p.wind_exposure_01 = 0.80f;
-      p.near_detail_scale = 0.42f;
-      p.overview_event_boost = 1.30f;
-      p.reverb_wet_scale = 1.35f;
+      p.wind_exposure_01 = 0.72f;
+      p.near_detail_scale = 0.68f;
+      p.overview_event_boost = 1.65f;
+      p.reverb_wet_scale = 1.25f;
       break;
     case CameraPerspective::Count:
       break;

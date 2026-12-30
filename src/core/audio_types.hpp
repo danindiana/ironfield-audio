@@ -71,26 +71,39 @@ inline Vec3 sanitize_vec3(const Vec3& v, const Vec3& fallback = {0.0f, 0.0f, 0.0
   };
 }
 
-// Wait-free single-writer (RT thread) / lock-free multi-reader (UI/sim thread)
-// double-buffered atomic snapshot. Strictly TSan-clean with zero heap allocations!
+// Wait-free RT-writer triple-buffer snapshot (100% race-free under TSan!).
+// At every instant, {writer_idx_, shared_idx_ & 3, reader_idx_} is a strict permutation
+// of {0, 1, 2}; every slot handoff uses acq_rel atomic exchange on shared_idx_.
+// The RT writer NEVER blocks; reader_lock_ only serializes concurrent non-RT readers.
 template <typename T>
 class AtomicSnapshot {
  public:
   void publish(const T& val) noexcept {
-    const uint32_t cur = active_.load(std::memory_order_relaxed);
-    const uint32_t next = (cur + 1u) & 3u;  // 4-slot ring avoids tearing under concurrent readers
-    slots_[next] = val;
-    active_.store(next, std::memory_order_release);
+    slots_[writer_idx_] = val;
+    const uint8_t prev =
+        shared_idx_.exchange(static_cast<uint8_t>(writer_idx_ | 0x80u), std::memory_order_acq_rel);
+    writer_idx_ = static_cast<uint8_t>(prev & 0x03u);
   }
 
   T load() const noexcept {
-    const uint32_t idx = active_.load(std::memory_order_acquire);
-    return slots_[idx];
+    while (reader_lock_.test_and_set(std::memory_order_acquire)) {
+      // Non-RT readers only; never contended by RT writer
+    }
+    if ((shared_idx_.load(std::memory_order_acquire) & 0x80u) != 0u) {
+      const uint8_t got = shared_idx_.exchange(reader_idx_, std::memory_order_acq_rel);
+      reader_idx_ = static_cast<uint8_t>(got & 0x03u);
+    }
+    T copy = slots_[reader_idx_];
+    reader_lock_.clear(std::memory_order_release);
+    return copy;
   }
 
  private:
-  std::array<T, 4> slots_{};
-  alignas(64) std::atomic<uint32_t> active_{0};
+  std::array<T, 3> slots_{};
+  uint8_t writer_idx_ = 0;
+  alignas(64) mutable std::atomic<uint8_t> shared_idx_{1};
+  mutable uint8_t reader_idx_ = 2;
+  mutable std::atomic_flag reader_lock_ = ATOMIC_FLAG_INIT;
 };
 
 inline float clampf(float v, float lo, float hi) {
@@ -253,7 +266,9 @@ enum class ImpactSurface : uint8_t {
   Wood = 3,
   Debris = 4,
   Water = 5,
-  StructuralCollapse = 6
+  StructuralCollapse = 6,
+  Ricochet = 7,
+  ArmorPenetration = 8
 };
 
 enum class ExplosionYield : uint8_t {

@@ -35,6 +35,7 @@ struct EngineConfig {
   size_t max_logical_sources = 12000;
   bool simulate_device_failure = false;
   std::string profiles_dir;
+  std::string assets_dir;
 };
 
 // Complete Ironfield Audio Engine (IAE) Facade
@@ -57,6 +58,8 @@ class AudioEngine {
   // Replay & Time-scale controls (Directive Sections 13 & 30)
   void set_time_scale(float scale) noexcept { time_scale_.store(clampf(scale, 0.05f, 8.0f)); }
   float time_scale() const noexcept { return time_scale_.load(); }
+  void set_world_paused(bool paused) noexcept { world_paused_.store(paused, std::memory_order_relaxed); }
+  bool world_paused() const noexcept { return world_paused_.load(std::memory_order_relaxed); }
   void set_propagation_delay_enabled(bool enabled) noexcept { prop_delay_enabled_.store(enabled); }
   bool propagation_delay_enabled() const noexcept { return prop_delay_enabled_.load(); }
 
@@ -116,8 +119,24 @@ class AudioEngine {
   bool initialized_ = false;
   double sim_time_sec_ = 0.0;
   std::atomic<float> time_scale_{1.0f};
+  std::atomic<bool> world_paused_{false};
+  float pause_gain_rt_ = 1.0f;
   std::atomic<bool> prop_delay_enabled_{true};
   std::atomic<float> manual_occ_override_{-1.0f};
+
+  // Preloaded non-owning RT sample pointers (loaded during initialize(), zero RT allocs)
+  struct RtEngineSampleEntry {
+    char key[48]{};
+    const streaming::AudioClip* idle_clip = nullptr;
+    const streaming::AudioClip* load_clip = nullptr;
+    bool active = false;
+  };
+  static constexpr size_t kMaxRtEngineSamples = 32;
+  std::array<RtEngineSampleEntry, kMaxRtEngineSamples> rt_engine_samples_{};
+  void preload_runtime_assets(const std::string& assets_root);
+  void lookup_engine_samples_rt(const char* profile_or_engine_id,
+                                const streaming::AudioClip*& out_idle,
+                                const streaming::AudioClip*& out_load) const noexcept;
 
   // Lock-free SPSC event queue + propagation delay scheduler
   LockFreeSpscQueue<AudioEvent, kEventQueueCapacity> event_queue_;

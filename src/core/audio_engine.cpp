@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <filesystem>
 
 namespace iae {
 
@@ -24,11 +25,22 @@ bool AudioEngine::initialize(const EngineConfig& cfg, std::string* err) {
   // Bake all registered vehicle profiles into fixed POD table BEFORE starting audio thread!
   profile_registry_.bake_rt_table(rt_profiles_);
 
+  // Preload optional runtime WAV sample layers before starting RT thread (zero RT allocs!)
+  std::string assets_root = cfg.assets_dir;
+  if (assets_root.empty() && !cfg.profiles_dir.empty()) {
+    namespace fs = std::filesystem;
+    const fs::path candidate = fs::path(cfg.profiles_dir).parent_path() / "assets";
+    if (fs::exists(candidate)) assets_root = candidate.string();
+  }
+  preload_runtime_assets(assets_root);
+
   acoustics_.init();
   mixer_.init(static_cast<float>(cfg_.sample_rate));
   env_audio_.init(static_cast<float>(cfg_.sample_rate));
   effects_.init(static_cast<float>(cfg_.sample_rate));
   dialogue_.init(static_cast<float>(cfg_.sample_rate));
+  pause_gain_rt_ = 1.0f;
+  world_paused_.store(false, std::memory_order_relaxed);
   virtualizer_.clear();
   event_queue_.clear();
   delay_queue_.clear();
@@ -134,6 +146,101 @@ bool AudioEngine::post_thunder(float intensity) noexcept {
   return push_event(ev);
 }
 
+void AudioEngine::preload_runtime_assets(const std::string& assets_root) {
+  for (auto& e : rt_engine_samples_) e = RtEngineSampleEntry{};
+  std::array<const streaming::AudioClip*, 4> dis_clips{};
+  std::array<const streaming::AudioClip*, 4> exp_clips{};
+
+  if (assets_root.empty()) {
+    effects_.set_sample_banks(dis_clips, exp_clips);
+    return;
+  }
+
+  namespace fs = std::filesystem;
+  const fs::path root(assets_root);
+
+  // 1. Preload engine idle & high-load loops for every engine package directory
+  const fs::path eng_dir = root / "engines";
+  size_t slot = 0;
+  if (fs::exists(eng_dir) && fs::is_directory(eng_dir)) {
+    std::error_code ec;
+    for (const auto& entry : fs::directory_iterator(eng_dir, ec)) {
+      if (slot >= kMaxRtEngineSamples) break;
+      if (!entry.is_directory()) continue;
+      const std::string key = entry.path().filename().string();
+      const fs::path idle_p = entry.path() / "v1" / "runtime" / "engine_idle.wav";
+      const fs::path load_p = entry.path() / "v1" / "runtime" / "engine_load_high.wav";
+      const streaming::AudioClip* ic =
+          fs::exists(idle_p) ? resource_cache_.load_clip(key + "_idle", idle_p.string()).get()
+                             : nullptr;
+      const streaming::AudioClip* lc =
+          fs::exists(load_p) ? resource_cache_.load_clip(key + "_load", load_p.string()).get()
+                             : nullptr;
+      if (ic || lc) {
+        copy_fixed_str(rt_engine_samples_[slot].key, sizeof(rt_engine_samples_[slot].key),
+                       key.c_str());
+        rt_engine_samples_[slot].idle_clip = ic;
+        rt_engine_samples_[slot].load_clip = lc;
+        rt_engine_samples_[slot].active = true;
+        ++slot;
+      }
+    }
+  }
+
+  // 2. Preload 4 discharge calibers & 4 explosion yields for hybrid FX synthesis
+  const int dis_ids[4] = {1, 5, 10, 15};
+  const int exp_ids[4] = {1, 4, 9, 13};
+  for (size_t i = 0; i < 4; ++i) {
+    const std::string dname = "discharge_profile_" + std::to_string(dis_ids[i]);
+    const fs::path dp = root / "effects" / dname / "v1" / "runtime" / (dname + ".wav");
+    if (fs::exists(dp)) {
+      dis_clips[i] = resource_cache_.load_clip(dname, dp.string()).get();
+    }
+    const std::string ename = "explosion_profile_" + std::to_string(exp_ids[i]);
+    const fs::path ep = root / "explosions" / ename / "v1" / "runtime" / (ename + ".wav");
+    if (fs::exists(ep)) {
+      exp_clips[i] = resource_cache_.load_clip(ename, ep.string()).get();
+    }
+  }
+  effects_.set_sample_banks(dis_clips, exp_clips);
+}
+
+void AudioEngine::lookup_engine_samples_rt(const char* profile_or_engine_id,
+                                           const streaming::AudioClip*& out_idle,
+                                           const streaming::AudioClip*& out_load) const noexcept {
+  out_idle = nullptr;
+  out_load = nullptr;
+  if (!profile_or_engine_id || !profile_or_engine_id[0]) return;
+
+  // Direct match (e.g. "engine_v8_medium", "engine_v12_heavy", "engine_v12_diesel")
+  for (const auto& e : rt_engine_samples_) {
+    if (e.active && std::strncmp(e.key, profile_or_engine_id, sizeof(e.key)) == 0) {
+      out_idle = e.idle_clip;
+      out_load = e.load_clip;
+      return;
+    }
+  }
+
+  // Fallback mapping from canonical profile IDs to engine asset families
+  const char* mapped = nullptr;
+  if (std::strcmp(profile_or_engine_id, "heavy_tracked_v12") == 0) mapped = "engine_v12_heavy";
+  else if (std::strcmp(profile_or_engine_id, "medium_tracked_v8") == 0) mapped = "engine_v8_medium";
+  else if (std::strcmp(profile_or_engine_id, "wheeled_recon_6cyl") == 0) mapped = "engine_6cyl_armored_car";
+  else if (std::strcmp(profile_or_engine_id, "halftrack_6cyl") == 0) mapped = "engine_halftrack_6cyl";
+  else if (std::strcmp(profile_or_engine_id, "heavy_diesel_transport") == 0) mapped = "engine_6cyl_truck_heavy";
+  else if (std::strcmp(profile_or_engine_id, "light_utility_4cyl") == 0) mapped = "engine_4cyl_utility";
+
+  if (mapped) {
+    for (const auto& e : rt_engine_samples_) {
+      if (e.active && std::strncmp(e.key, mapped, sizeof(e.key)) == 0) {
+        out_idle = e.idle_clip;
+        out_load = e.load_clip;
+        return;
+      }
+    }
+  }
+}
+
 vehicles::VehicleAudioVoice* AudioEngine::find_vehicle_voice(uint32_t entity_id) noexcept {
   for (auto& slot : vehicle_slots_) {
     if (slot.voice.active() && slot.voice.entity_id() == entity_id) {
@@ -176,7 +283,13 @@ vehicles::VehicleAudioVoice* AudioEngine::allocate_vehicle_voice(uint32_t entity
   if (!chosen) return nullptr;
 
   const auto& pod = rt_profiles_.resolve_rt(profile_id);
-  chosen->voice.init(entity_id, pod, static_cast<float>(cfg_.sample_rate));
+  const streaming::AudioClip* idle_clip = nullptr;
+  const streaming::AudioClip* load_clip = nullptr;
+  lookup_engine_samples_rt(profile_id, idle_clip, load_clip);
+  if (!idle_clip && !load_clip) {
+    lookup_engine_samples_rt(pod.profile_id, idle_clip, load_clip);
+  }
+  chosen->voice.init(entity_id, pod, static_cast<float>(cfg_.sample_rate), idle_clip, load_clip);
   chosen->engine_sp.reset();
   chosen->loco_sp.reset();
   chosen->mech_sp.reset();
@@ -394,7 +507,7 @@ void AudioEngine::process_single_event_rt(const AudioEvent& raw_ev, bool from_de
 
     case AudioEventType::GameplayImpact:
       effects_.trigger_impact(ev.entity_id, ev.position,
-                              static_cast<ImpactSurface>(std::clamp(ev.i0, 0, 6)),
+                              static_cast<ImpactSurface>(std::clamp(ev.i0, 0, 8)),
                               ev.f0 > 0.0f ? ev.f0 : 1.0f);
       break;
 
@@ -667,11 +780,13 @@ void AudioEngine::render_audio_block_rt(float* out_interleaved_stereo, uint32_t 
             : slot.cached_occlusion;
 
     // Engine / Exhaust spatial params (exhaust points rearward: -forward)
+    const float ov_ref_scale =
+        (listener_.perspective == CameraPerspective::TacticalOverhead) ? 2.4f : 1.0f;
     spatial::SpatialParams sp_eng{};
     sp_eng.position = slot.voice.exhaust_world_pos();
     sp_eng.forward = snap.forward * -1.0f;
     sp_eng.velocity = snap.velocity;
-    sp_eng.ref_distance_m = 7.0f;
+    sp_eng.ref_distance_m = 7.0f * ov_ref_scale;
     sp_eng.max_distance_m = 450.0f;
     sp_eng.inner_cone_cos = 0.25f;
     sp_eng.outer_cone_cos = -0.65f;
@@ -703,36 +818,45 @@ void AudioEngine::render_audio_block_rt(float* out_interleaved_stereo, uint32_t 
   // 7. Begin mixer block & render all voices
   mixer_.begin_block(n);
 
-  for (auto& slot : vehicle_slots_) {
-    if (!slot.voice.active() || slot.cached_fade < 0.001f) continue;
-    const bool is_focused = (slot.voice.entity_id() == listener_.focused_entity_id);
-    const float local_interior = is_focused ? persp.interior_blend_01 : 0.0f;
-    for (uint32_t f = 0; f < n; ++f) {
-      const auto ch = slot.voice.render_sample(slot.simplified_lod, local_interior,
-                                               slot.cached_doppler);
-      float el = 0.0f, er = 0.0f, ll = 0.0f, lr = 0.0f, ml = 0.0f, mr = 0.0f;
-      slot.engine_sp.process_sample(ch.engine, el, er);
-      slot.loco_sp.process_sample(ch.locomotion, ll, lr);
-      slot.mech_sp.process_sample(ch.mechanical, ml, mr);
-      mixer_.add_sample_to_bus(BusId::VehicleEngines, f, el, er);
-      mixer_.add_sample_to_bus(BusId::VehicleLocomotion, f, ll, lr);
-      mixer_.add_sample_to_bus(BusId::VehicleMechanical, f, ml, mr);
-    }
-  }
+  // Smooth click-free world-pause ducking (keeps UI cues & voices crisp while silencing roaring engines)
+  const float pause_target = world_paused_.load(std::memory_order_relaxed) ? 0.0f : 1.0f;
+  const float pause_alpha = 1.0f - std::exp(-(static_cast<float>(n) / sr) / 0.06f);
+  pause_gain_rt_ += (pause_target - pause_gain_rt_) * pause_alpha;
+  const float wg = pause_gain_rt_;
 
-  render_distant_clusters_rt(n);
+  if (wg > 0.0005f) {
+    for (auto& slot : vehicle_slots_) {
+      if (!slot.voice.active() || slot.cached_fade < 0.001f) continue;
+      const bool is_focused = (slot.voice.entity_id() == listener_.focused_entity_id);
+      const float local_interior = is_focused ? persp.interior_blend_01 : 0.0f;
+      for (uint32_t f = 0; f < n; ++f) {
+        const auto ch = slot.voice.render_sample(slot.simplified_lod, local_interior,
+                                                 slot.cached_doppler);
+        float el = 0.0f, er = 0.0f, ll = 0.0f, lr = 0.0f, ml = 0.0f, mr = 0.0f;
+        slot.engine_sp.process_sample(ch.engine * wg, el, er);
+        slot.loco_sp.process_sample(ch.locomotion * wg, ll, lr);
+        slot.mech_sp.process_sample(ch.mechanical * wg, ml, mr);
+        mixer_.add_sample_to_bus(BusId::VehicleEngines, f, el, er);
+        mixer_.add_sample_to_bus(BusId::VehicleLocomotion, f, ll, lr);
+        mixer_.add_sample_to_bus(BusId::VehicleMechanical, f, ml, mr);
+      }
+    }
+
+    render_distant_clusters_rt(n);
+  }
 
   for (uint32_t f = 0; f < n; ++f) {
     float env_l = 0.0f, env_r = 0.0f, wx_l = 0.0f, wx_r = 0.0f;
     env_audio_.render_sample(persp.wind_exposure_01, persp.exterior_lpf_hz,
                              env_l, env_r, wx_l, wx_r);
-    mixer_.add_sample_to_bus(BusId::Environment, f, env_l, env_r);
-    mixer_.add_sample_to_bus(BusId::Weather, f, wx_l, wx_r);
+    const float env_pause = 0.25f + 0.75f * wg;
+    mixer_.add_sample_to_bus(BusId::Environment, f, env_l * env_pause, env_r * env_pause);
+    mixer_.add_sample_to_bus(BusId::Weather, f, wx_l * env_pause, wx_r * env_pause);
 
     float fx_l = 0.0f, fx_r = 0.0f, exp_l = 0.0f, exp_r = 0.0f, ui_l = 0.0f, ui_r = 0.0f;
     effects_.render_sample(persp.interior_blend_01, fx_l, fx_r, exp_l, exp_r, ui_l, ui_r);
-    mixer_.add_sample_to_bus(BusId::GameplayEffects, f, fx_l, fx_r);
-    mixer_.add_sample_to_bus(BusId::Explosions, f, exp_l, exp_r);
+    mixer_.add_sample_to_bus(BusId::GameplayEffects, f, fx_l * wg, fx_r * wg);
+    mixer_.add_sample_to_bus(BusId::Explosions, f, exp_l * wg, exp_r * wg);
     mixer_.add_sample_to_bus(BusId::Interface, f, ui_l, ui_r);
 
     float vox_l = 0.0f, vox_r = 0.0f, rad_l = 0.0f, rad_r = 0.0f;

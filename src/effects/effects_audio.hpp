@@ -3,6 +3,7 @@
 #include "core/audio_types.hpp"
 #include "dsp/dsp_primitives.hpp"
 #include "spatial/spatializer.hpp"
+#include "streaming/audio_streaming.hpp"
 
 #include <array>
 #include <cstdint>
@@ -39,6 +40,8 @@ struct TransientVoice {
   dsp::BiquadFilter body_filter;
   dsp::BiquadFilter debris_filter;
   spatial::SpatialVoiceProcessor spatial_proc;
+  const streaming::AudioClip* sample_clip = nullptr;
+  double sample_cursor = 0.0;
 };
 
 struct PersistentFireEmitter {
@@ -69,6 +72,13 @@ class EffectsAudioEngine {
   void init(float sample_rate) noexcept;
   void reset() noexcept;
 
+  // Bind preloaded runtime WAV banks (non-owning pointers owned by AudioResourceCache)
+  void set_sample_banks(const std::array<const streaming::AudioClip*, 4>& discharge_clips,
+                        const std::array<const streaming::AudioClip*, 4>& explosion_clips) noexcept {
+    discharge_clips_ = discharge_clips;
+    explosion_clips_ = explosion_clips;
+  }
+
   void trigger_discharge(uint32_t entity_id, const Vec3& pos, const Vec3& forward,
                          int caliber_class, float intensity_01) noexcept;
   void trigger_impact(uint32_t entity_id, const Vec3& pos, ImpactSurface surface,
@@ -95,10 +105,13 @@ class EffectsAudioEngine {
         sp.position = v.position;
         sp.forward = v.forward;
         sp.velocity = v.velocity;
-        sp.ref_distance_m = (v.kind == TransientKind::Explosion) ? 28.0f
-                            : (v.kind == TransientKind::Discharge ? 18.0f : 8.0f);
+        const float ov_ref_scale =
+            (listener.perspective == CameraPerspective::TacticalOverhead) ? 2.4f : 1.0f;
+        sp.ref_distance_m = ((v.kind == TransientKind::Explosion) ? 28.0f
+                             : (v.kind == TransientKind::Discharge ? 18.0f : 8.0f)) *
+                            ov_ref_scale;
         sp.max_distance_m = (v.kind == TransientKind::Explosion) ? 1400.0f
-                            : (v.kind == TransientKind::Discharge ? 900.0f : 350.0f);
+                            : (v.kind == TransientKind::Discharge ? 900.0f : 420.0f);
         sp.rolloff = (v.kind == TransientKind::Explosion) ? 0.75f : 1.0f;
         sp.occlusion_01 = occlusion_fn(v.position);
         v.occlusion_01 = sp.occlusion_01;
@@ -139,6 +152,8 @@ class EffectsAudioEngine {
   uint32_t seed_counter_ = 1;
   std::array<TransientVoice, kMaxTransients> transients_{};
   std::array<PersistentFireEmitter, kMaxFires> fires_{};
+  std::array<const streaming::AudioClip*, 4> discharge_clips_{};
+  std::array<const streaming::AudioClip*, 4> explosion_clips_{};
 };
 
 }  // namespace iae::effects

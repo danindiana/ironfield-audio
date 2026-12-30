@@ -1070,3 +1070,73 @@ TEST_CASE("31. Save/Load round-trips bus EQ shelves and reverb send levels", "[a
   REQUIRE(eng2.mixer().bus_config(iae::BusId::Master).high_shelf_db == Approx(-7.0f));
   REQUIRE(eng2.mixer().bus_config(iae::BusId::Explosions).reverb_send == Approx(0.82f));
 }
+
+TEST_CASE("32. Hybrid WAV sample preloading, Ricochet/ArmorPenetration impacts & smooth world pause", "[hybrid][impacts][pause]") {
+  iae::AudioEngine eng;
+  iae::EngineConfig cfg{};
+  cfg.backend = iae::core::DeviceBackend::Offline;
+  cfg.profiles_dir = "profiles";
+  cfg.assets_dir = "assets";
+  REQUIRE(eng.initialize(cfg));
+  REQUIRE(eng.resource_cache().clip_count() >= 10);
+
+  iae::AudioEvent sp{};
+  sp.sequence_id = 1;
+  sp.type = iae::AudioEventType::EntitySpawned;
+  sp.entity_id = 1;
+  sp.position = {8.0f, 0.0f, 0.0f};
+  sp.flags = 1;
+  iae::set_event_profile(sp, "heavy_tracked_v12");
+  eng.push_event(sp);
+
+  auto all_finite = [](const std::vector<float>& b) {
+    for (float x : b) {
+      if (!std::isfinite(x)) return false;
+    }
+    return true;
+  };
+
+  const auto run_w = render_seconds(eng, 0.25);
+  REQUIRE(all_finite(run_w));
+  REQUIRE(compute_rms(run_w) > 0.01f);
+  REQUIRE(compute_peak(run_w) <= 0.995f);
+
+  // Distinct Ricochet & ArmorPenetration signatures
+  iae::AudioEvent ric{};
+  ric.sequence_id = 2;
+  ric.type = iae::AudioEventType::GameplayImpact;
+  ric.position = {12.0f, 1.5f, 2.0f};
+  ric.i0 = static_cast<int32_t>(iae::ImpactSurface::Ricochet);
+  ric.f0 = 1.0f;
+  eng.push_event(ric);
+
+  iae::AudioEvent pen{};
+  pen.sequence_id = 3;
+  pen.type = iae::AudioEventType::GameplayImpact;
+  pen.position = {12.0f, 1.5f, -2.0f};
+  pen.i0 = static_cast<int32_t>(iae::ImpactSurface::ArmorPenetration);
+  pen.f0 = 1.2f;
+  eng.push_event(pen);
+
+  const auto imp_w = render_seconds(eng, 0.35);
+  REQUIRE(all_finite(imp_w));
+  REQUIRE(compute_rms(imp_w) > 0.02f);
+  REQUIRE(compute_peak(imp_w) <= 0.995f);
+
+  // Smooth world pause ducks vehicle engines cleanly while keeping InterfaceCue audible
+  eng.set_world_paused(true);
+  (void)render_seconds(eng, 0.45);
+  const auto paused_quiet = render_seconds(eng, 0.20);
+  REQUIRE(all_finite(paused_quiet));
+  REQUIRE(compute_rms(paused_quiet) < compute_rms(run_w) * 0.45f);
+
+  iae::AudioEvent ui{};
+  ui.sequence_id = 4;
+  ui.type = iae::AudioEventType::InterfaceCue;
+  ui.i0 = 2;
+  ui.f0 = 0.9f;
+  eng.push_event(ui);
+  const auto paused_ui = render_seconds(eng, 0.12);
+  REQUIRE(all_finite(paused_ui));
+  REQUIRE(compute_rms(paused_ui) > compute_rms(paused_quiet));
+}
