@@ -34,7 +34,13 @@ enum class AudioEventType : uint16_t {
   ListenerChanged = 19,
   DialogueRequested = 20,
   ProjectileFlyby = 21,
-  InterfaceCue = 22
+  InterfaceCue = 22,
+  // RT-safe control events (eliminates UI/sim thread data races on live RT engine)
+  MixerBusControl = 23,
+  AccessibilityControl = 24,
+  SoundscapeChanged = 25,
+  ReverbZoneUpdated = 26,
+  ThunderTriggered = 27
 };
 
 // Fixed-size POD-compatible event struct: zero heap allocations, safe for LockFreeSpscQueue!
@@ -102,6 +108,11 @@ inline const char* audio_event_type_name(AudioEventType t) {
     case AudioEventType::DialogueRequested: return "DialogueRequested";
     case AudioEventType::ProjectileFlyby: return "ProjectileFlyby";
     case AudioEventType::InterfaceCue: return "InterfaceCue";
+    case AudioEventType::MixerBusControl: return "MixerBusControl";
+    case AudioEventType::AccessibilityControl: return "AccessibilityControl";
+    case AudioEventType::SoundscapeChanged: return "SoundscapeChanged";
+    case AudioEventType::ReverbZoneUpdated: return "ReverbZoneUpdated";
+    case AudioEventType::ThunderTriggered: return "ThunderTriggered";
     default: return "None";
   }
 }

@@ -13,6 +13,11 @@ option(IAE_BUILD_TOOLS "Build offline procedural sound asset factory" ON)
 option(IAE_ENABLE_SDL3_AUDIO "Enable SDL3 native Linux PipeWire/PulseAudio/ALSA audio backend" ON)
 option(IAE_ENABLE_CUDA_BENCH "Enable optional offline CUDA batch spectral benchmark" OFF)
 option(IAE_ENABLE_SANITIZERS "Enable ASan + UBSan for C++ targets" OFF)
+option(IAE_ENABLE_TSAN "Enable ThreadSanitizer (TSan) for C++ targets" OFF)
+
+if(IAE_ENABLE_SANITIZERS AND IAE_ENABLE_TSAN)
+  message(FATAL_ERROR "Cannot enable both ASan/UBSan and TSan simultaneously")
+endif()
 
 if(IAE_ENABLE_SANITIZERS)
   if(IAE_ENABLE_CUDA_BENCH)
@@ -21,6 +26,9 @@ if(IAE_ENABLE_SANITIZERS)
   endif()
   add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -g)
   add_link_options(-fsanitize=address,undefined)
+elseif(IAE_ENABLE_TSAN)
+  add_compile_options(-fsanitize=thread -fno-omit-frame-pointer -g)
+  add_link_options(-fsanitize=thread)
 endif()
 
 # Enforce deterministic IEEE-754 arithmetic for offline waveform regression tests

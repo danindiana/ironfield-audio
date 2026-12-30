@@ -404,4 +404,84 @@ std::vector<std::string> VehicleProfileRegistry::list_profile_ids() const {
   return ids;
 }
 
+VehicleProfilePod to_profile_pod(const VehicleSoundProfile& p) noexcept {
+  VehicleProfilePod pod{};
+  copy_fixed_str(pod.profile_id, sizeof(pod.profile_id), p.profile_id.c_str());
+  pod.engine_archetype = p.engine_archetype;
+  pod.locomotion_archetype = p.locomotion_archetype;
+  pod.cylinders = p.cylinders;
+  pod.stroke_cycle = p.stroke_cycle;
+  pod.idle_rpm = p.idle_rpm;
+  pod.max_rpm = p.max_rpm;
+  pod.base_gain_db = p.base_gain_db;
+  pod.harmonic_weights = p.harmonic_weights;
+  pod.exhaust_cutoff_hz = p.exhaust_cutoff_hz;
+  pod.intake_brightness = p.intake_brightness;
+  pod.mechanical_clatter = p.mechanical_clatter;
+  pod.cooling_fan_gain = p.cooling_fan_gain;
+  pod.turbo_whine_gain = p.turbo_whine_gain;
+  pod.trans_whine_gain = p.trans_whine_gain;
+  pod.trans_whine_base_hz = p.trans_whine_base_hz;
+  pod.shift_clunk_gain = p.shift_clunk_gain;
+  pod.brake_squeal_hz = p.brake_squeal_hz;
+  pod.track_clatter_gain = p.track_clatter_gain;
+  pod.track_pitch_m = p.track_pitch_m;
+  pod.wheel_roll_gain = p.wheel_roll_gain;
+  pod.suspension_creak_gain = p.suspension_creak_gain;
+  pod.terrain_interaction_gain = p.terrain_interaction_gain;
+  pod.turret_motor_hz = p.turret_motor_hz;
+  pod.turret_gain = p.turret_gain;
+  pod.elevation_motor_hz = p.elevation_motor_hz;
+  pod.elevation_gain = p.elevation_gain;
+  pod.hatch_clank_gain = p.hatch_clank_gain;
+  pod.interior_exterior_lpf_hz = p.interior_exterior_lpf_hz;
+  pod.interior_hull_res_hz = p.interior_hull_res_hz;
+  pod.interior_hull_res_q = p.interior_hull_res_q;
+  pod.interior_engine_boost_db = p.interior_engine_boost_db;
+  pod.engine_local_pos = p.engine_local_pos;
+  pod.exhaust_local_pos = p.exhaust_local_pos;
+  pod.turret_local_pos = p.turret_local_pos;
+  pod.left_track_local_pos = p.left_track_local_pos;
+  pod.right_track_local_pos = p.right_track_local_pos;
+  return pod;
+}
+
+bool RtProfileTable::insert(const char* key, const VehicleProfilePod& pod) noexcept {
+  if (!key || !key[0]) return false;
+  for (size_t i = 0; i < count_; ++i) {
+    if (std::strncmp(entries_[i].key, key, sizeof(entries_[i].key)) == 0) {
+      entries_[i].pod = pod;
+      return true;
+    }
+  }
+  if (count_ >= kMaxEntries) return false;
+  copy_fixed_str(entries_[count_].key, sizeof(entries_[count_].key), key);
+  entries_[count_].pod = pod;
+  entries_[count_].active = true;
+  ++count_;
+  return true;
+}
+
+const VehicleProfilePod& RtProfileTable::resolve_rt(const char* key) const noexcept {
+  if (!key || !key[0]) return fallback_;
+  for (size_t i = 0; i < count_; ++i) {
+    if (entries_[i].active && std::strncmp(entries_[i].key, key, sizeof(entries_[i].key)) == 0) {
+      return entries_[i].pod;
+    }
+  }
+  return fallback_;
+}
+
+void VehicleProfileRegistry::bake_rt_table(RtProfileTable& out) const noexcept {
+  out.clear();
+  out.set_fallback(to_profile_pod(fallback_));
+  for (const auto& [pid, prof] : profiles_) {
+    const auto pod = to_profile_pod(prof);
+    out.insert(pid.c_str(), pod);
+    for (const auto& alias : prof.compatible_engine_ids) {
+      out.insert(alias.c_str(), pod);
+    }
+  }
+}
+
 }  // namespace iae::vehicles

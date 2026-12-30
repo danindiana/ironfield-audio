@@ -12,7 +12,7 @@
       "relative_path": "samples/impact_surface_16.wav",
       "rms_dbfs": -15.992000579833984,
       "role": "impact",
-      "spectral_centroid_hz": 6494.041015625,
+      "spectral_centroid_hz": 6494.04248046875,
       "transient_crest_db": 14.192000389099121
     }
   ],

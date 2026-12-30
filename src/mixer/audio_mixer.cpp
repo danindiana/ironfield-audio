@@ -90,19 +90,19 @@ void AudioMixer::apply_dynamic_range_preset() noexcept {
   switch (access_.dynamic_range) {
     case DynamicRangePreset::FullCinema:
       master_comp_.set_params(-10.0f, 2.0f, 12.0f, 160.0f, 0.5f);
-      limiter_.init(sample_rate_, -0.3f, 50.0f);
+      limiter_.set_ceiling_and_release(-0.3f, 50.0f);
       break;
     case DynamicRangePreset::Balanced:
       master_comp_.set_params(-14.0f, 3.0f, 8.0f, 120.0f, 1.5f);
-      limiter_.init(sample_rate_, -0.35f, 55.0f);
+      limiter_.set_ceiling_and_release(-0.35f, 55.0f);
       break;
     case DynamicRangePreset::NightMode:
       master_comp_.set_params(-22.0f, 5.5f, 4.0f, 90.0f, 3.5f);
-      limiter_.init(sample_rate_, -1.5f, 70.0f);
+      limiter_.set_ceiling_and_release(-1.5f, 70.0f);
       break;
     case DynamicRangePreset::HearingAccessible:
       master_comp_.set_params(-24.0f, 7.0f, 2.5f, 80.0f, 4.0f);
-      limiter_.init(sample_rate_, -3.0f, 90.0f);
+      limiter_.set_ceiling_and_release(-3.0f, 90.0f);
       break;
   }
 }

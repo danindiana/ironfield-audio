@@ -12,7 +12,7 @@
       "relative_path": "samples/fire_damage_20.wav",
       "rms_dbfs": -17.810976028442383,
       "role": "fire_loop",
-      "spectral_centroid_hz": 9251.3095703125,
+      "spectral_centroid_hz": 9251.3125,
       "transient_crest_db": 16.010976791381836
     }
   ],

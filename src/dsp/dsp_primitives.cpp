@@ -127,6 +127,8 @@ void HadamardFdnReverb::set_parameters(float t60_sec, float damping_01, float ea
     const size_t d = static_cast<size_t>(
         clampf(static_cast<float>(kBaseDelays[i]) * scale, 64.0f, static_cast<float>(kMaxDelay - 2)));
     active_delays_[i] = d;
+    active_early_taps_[i] = static_cast<size_t>(
+        clampf(static_cast<float>(kEarlyTaps[i]) * scale, 16.0f, 2000.0f));
     const float delay_sec = static_cast<float>(d) / sample_rate_;
     // g = 10^(-3 * delay_sec / T60), clamped strictly < 0.985 for unconditional stability
     feedback_gain_[i] = clampf(std::pow(10.0f, -3.0f * delay_sec / t60), 0.05f, 0.975f);
@@ -135,26 +137,30 @@ void HadamardFdnReverb::set_parameters(float t60_sec, float damping_01, float ea
 
 void HadamardFdnReverb::process_stereo(float in_l, float in_r, float& wet_l,
                                        float& wet_r) noexcept {
+  in_l = sanitize_float(in_l, 0.0f);
+  in_r = sanitize_float(in_r, 0.0f);
   const float mono = 0.5f * (in_l + in_r);
 
-  // Early reflection taps
+  // Early reflection taps (sample-rate & room-scale calibrated)
   early_buf_[early_write_] = mono;
   const auto read_early = [&](size_t tap) noexcept {
     return early_buf_[(early_write_ - tap) & 2047u];
   };
-  const float er_l = (read_early(kEarlyTaps[0]) * 0.65f + read_early(kEarlyTaps[2]) * 0.45f) *
+  const float er_l = (read_early(active_early_taps_[0]) * 0.65f +
+                      read_early(active_early_taps_[2]) * 0.45f) *
                      early_level_;
-  const float er_r = (read_early(kEarlyTaps[1]) * 0.65f + read_early(kEarlyTaps[3]) * 0.45f) *
+  const float er_r = (read_early(active_early_taps_[1]) * 0.65f +
+                      read_early(active_early_taps_[3]) * 0.45f) *
                      early_level_;
   early_write_ = (early_write_ + 1) & 2047u;
 
-  // Read delayed FDN lines & apply HF damping
+  // Read delayed FDN lines & apply HF damping (with NaN self-healing)
   float y[4];
   for (size_t i = 0; i < 4; ++i) {
     const size_t ridx = (write_idx_[i] - active_delays_[i]) & kDelayMask;
-    const float raw = lines_[i][ridx];
+    const float raw = sanitize_float(lines_[i][ridx], 0.0f);
     lp_state_[i] = lp_state_[i] * damp_coeff_ + raw * (1.0f - damp_coeff_);
-    if (std::fabs(lp_state_[i]) < 1e-24f) lp_state_[i] = 0.0f;
+    if (!std::isfinite(lp_state_[i]) || std::fabs(lp_state_[i]) < 1e-24f) lp_state_[i] = 0.0f;
     y[i] = lp_state_[i] * feedback_gain_[i];
   }
 
@@ -192,10 +198,12 @@ void DynamicsCompressor::set_params(float threshold_db, float ratio, float attac
 }
 
 void DynamicsCompressor::process_stereo(float& l, float& r) noexcept {
+  l = sanitize_float(l, 0.0f);
+  r = sanitize_float(r, 0.0f);
   const float detector = std::max(std::fabs(l), std::fabs(r));
   const float coeff = (detector > env_) ? attack_coeff_ : release_coeff_;
   env_ += coeff * (detector - env_);
-  if (env_ < 1e-12f) env_ = 0.0f;
+  if (!std::isfinite(env_) || env_ < 1e-12f) env_ = 0.0f;
 
   const float env_db = linear_to_db(env_);
   float gr_db = 0.0f;
@@ -211,14 +219,21 @@ void DynamicsCompressor::process_stereo(float& l, float& r) noexcept {
 
 void LookaheadLimiter::init(float sample_rate, float ceiling_db, float release_ms) noexcept {
   sample_rate_ = std::max(8000.0f, sample_rate);
-  ceiling_lin_ = db_to_linear(clampf(ceiling_db, -12.0f, -0.05f));
-  release_coeff_ = std::exp(-1.0f / (std::max(10.0f, release_ms) * 0.001f * sample_rate_));
+  set_ceiling_and_release(ceiling_db, release_ms);
   reset();
+}
+
+void LookaheadLimiter::set_ceiling_and_release(float ceiling_db, float release_ms) noexcept {
+  ceiling_lin_ = db_to_linear(clampf(ceiling_db, -12.0f, -0.05f));
+  // Smooth attack across ~half the lookahead window + configurable release
+  attack_coeff_ = 1.0f - std::exp(-3.0f / static_cast<float>(kLookaheadSamples));
+  release_coeff_ = std::exp(-1.0f / (std::max(10.0f, release_ms) * 0.001f * sample_rate_));
 }
 
 void LookaheadLimiter::reset() noexcept {
   buf_l_.fill(0.0f);
   buf_r_.fill(0.0f);
+  peak_ring_.fill(0.0f);
   write_pos_ = 0;
   gain_ = 1.0f;
   last_gr_db_ = 0.0f;
@@ -228,28 +243,33 @@ void LookaheadLimiter::process_stereo(float& l, float& r) noexcept {
   l = sanitize_float(l, 0.0f);
   r = sanitize_float(r, 0.0f);
 
-  // Store incoming sample in lookahead delay
+  // Pull delayed output sample and push incoming sample + its instantaneous stereo peak
   const float out_l = buf_l_[write_pos_];
   const float out_r = buf_r_[write_pos_];
   buf_l_[write_pos_] = l;
   buf_r_[write_pos_] = r;
+  peak_ring_[write_pos_] = std::max(std::fabs(l), std::fabs(r));
   write_pos_ = (write_pos_ + 1) % kLookaheadSamples;
 
-  // Scan lookahead window peak (small fixed window: 128 samples, vectorized easily)
-  float peak = std::max(std::fabs(out_l), std::fabs(out_r));
-  peak = std::max(peak, std::max(std::fabs(l), std::fabs(r)));
+  // True sliding-window maximum across all 128 lookahead samples (prevents premature release/pumping!)
+  float window_peak = std::max(std::fabs(out_l), std::fabs(out_r));
+  for (size_t i = 0; i < kLookaheadSamples; ++i) {
+    window_peak = std::max(window_peak, peak_ring_[i]);
+  }
 
-  const float target_gain = (peak > ceiling_lin_) ? (ceiling_lin_ / peak) : 1.0f;
+  const float target_gain = (window_peak > ceiling_lin_) ? (ceiling_lin_ / window_peak) : 1.0f;
   if (target_gain < gain_) {
-    // Instant attack toward target gain so output never overshoots ceiling
-    gain_ = target_gain;
+    // Smooth anticipatory ramp-down over lookahead window; snap down immediately if output would exceed ceiling
+    const float out_pk = std::max(std::fabs(out_l), std::fabs(out_r));
+    const float required_now = (out_pk > ceiling_lin_) ? (ceiling_lin_ / out_pk) : 1.0f;
+    gain_ = std::min(required_now, gain_ + attack_coeff_ * (target_gain - gain_));
   } else {
     gain_ = release_coeff_ * gain_ + (1.0f - release_coeff_) * target_gain;
   }
 
   float final_l = out_l * gain_;
   float final_r = out_r * gain_;
-  // Hard brickwall safety clamp (guarantees peak <= ceiling even on pathological impulses)
+  // Hard brickwall safety clamp
   final_l = clampf(final_l, -ceiling_lin_, ceiling_lin_);
   final_r = clampf(final_r, -ceiling_lin_, ceiling_lin_);
 

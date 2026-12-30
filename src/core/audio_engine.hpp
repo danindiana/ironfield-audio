@@ -73,9 +73,16 @@ class AudioEngine {
 
   void set_soundscape(SoundscapeKind kind) noexcept { env_audio_.set_soundscape(kind); }
   void set_manual_occlusion_override(float occ_minus1_auto) noexcept {
-    manual_occ_override_.store(occ_minus1_auto);
+    manual_occ_override_.store(occ_minus1_auto, std::memory_order_relaxed);
   }
   void trigger_thunder(float intensity = 0.85f) noexcept { env_audio_.trigger_thunder(intensity); }
+
+  // Thread-safe RT control helpers (enqueued lock-free for live hardware playback)
+  bool post_bus_control(BusId bus, float gain_linear, bool muted) noexcept;
+  bool post_accessibility(const mixer::AccessibilitySettings& settings) noexcept;
+  bool post_soundscape(SoundscapeKind kind) noexcept;
+  bool post_reverb_zone(const acoustics::AcousticZone& zone) noexcept;
+  bool post_thunder(float intensity = 0.85f) noexcept;
 
   // Bulk logical source registration for 100 / 1,000 / 10,000 virtualization stress tests
   void upsert_virtual_source_direct(const spatial::VirtualSourceState& src) noexcept {
@@ -102,7 +109,8 @@ class AudioEngine {
   void render_distant_clusters_rt(uint32_t frames) noexcept;
   vehicles::VehicleAudioVoice* find_vehicle_voice(uint32_t entity_id) noexcept;
   vehicles::VehicleAudioVoice* allocate_vehicle_voice(uint32_t entity_id,
-                                                      const char* profile_id) noexcept;
+                                                      const char* profile_id,
+                                                      const Vec3& spawn_pos) noexcept;
 
   EngineConfig cfg_{};
   bool initialized_ = false;
@@ -118,6 +126,7 @@ class AudioEngine {
   // Subsystems
   core::AudioDevice device_;
   vehicles::VehicleProfileRegistry profile_registry_;
+  vehicles::RtProfileTable rt_profiles_;  // Baked POD table -> ZERO RT heap allocations!
   streaming::AudioResourceCache resource_cache_;
   acoustics::AcousticsEngine acoustics_;
   mixer::AudioMixer mixer_;
@@ -137,6 +146,7 @@ class AudioEngine {
     spatial::SpatialVoiceProcessor mech_sp;
     float cached_occlusion = 0.0f;
     float cached_fade = 1.0f;
+    float cached_doppler = 1.0f;
     bool simplified_lod = false;
   };
   std::array<VehicleVoiceSlot, kMaxPhysicalVehicleVoices> vehicle_slots_{};
@@ -150,16 +160,19 @@ class AudioEngine {
   std::array<float, kMaxBlockFrames> tmp_l_{};
   std::array<float, kMaxBlockFrames> tmp_r_{};
 
-  // Telemetry & double-buffered oscilloscope ring
-  AudioTelemetrySnapshot telemetry_{};
+  // RT-owned metrics + TSan-clean lock-free atomic snapshots for UI/sim readers
+  AudioTelemetrySnapshot telemetry_rt_{};
+  AtomicSnapshot<AudioTelemetrySnapshot> telemetry_snap_{};
+  AtomicSnapshot<dialogue::SubtitleRecord> subtitle_snap_{};
+  AtomicSnapshot<std::array<float, kWaveformScopeSize>> scope_snap_{};
+  std::array<float, kWaveformScopeSize> scope_ring_rt_{};
+  uint32_t scope_write_rt_ = 0;
+
   double callback_us_ema_ = 0.0;
   double callback_us_max_ = 0.0;
   uint64_t blocks_rendered_ = 0;
   uint64_t deadline_misses_ = 0;
   uint64_t events_processed_ = 0;
-
-  std::array<float, kWaveformScopeSize> scope_buf_{};
-  std::atomic<uint32_t> scope_write_{0};
 };
 
 }  // namespace iae

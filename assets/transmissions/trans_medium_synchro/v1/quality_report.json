@@ -12,7 +12,7 @@
       "relative_path": "samples/transmission_loop.wav",
       "rms_dbfs": -6.067505359649658,
       "role": "transmission_loop",
-      "spectral_centroid_hz": 853.0775756835938,
+      "spectral_centroid_hz": 853.0093994140625,
       "transient_crest_db": 4.267505168914795
     }
   ],

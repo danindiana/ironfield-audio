@@ -12,7 +12,7 @@
       "relative_path": "samples/wheel_loop.wav",
       "rms_dbfs": -13.21928596496582,
       "role": "wheel_loop",
-      "spectral_centroid_hz": 7436.34716796875,
+      "spectral_centroid_hz": 7436.35205078125,
       "transient_crest_db": 11.419285774230957
     }
   ],

@@ -5,16 +5,16 @@
 
 namespace iae::vehicles {
 
-void VehicleAudioVoice::init(uint32_t entity_id, const VehicleSoundProfile& profile,
+void VehicleAudioVoice::init(uint32_t entity_id, const VehicleProfilePod& profile,
                              float sample_rate,
-                             std::shared_ptr<const streaming::AudioClip> idle_sample,
-                             std::shared_ptr<const streaming::AudioClip> load_sample) noexcept {
+                             const streaming::AudioClip* idle_sample,
+                             const streaming::AudioClip* load_sample) noexcept {
   entity_id_ = entity_id;
   profile_ = profile;
   sample_rate_ = std::max(8000.0f, sample_rate);
   inv_sr_ = 1.0f / sample_rate_;
-  idle_sample_ = std::move(idle_sample);
-  load_sample_ = std::move(load_sample);
+  idle_sample_ = idle_sample;
+  load_sample_ = load_sample;
   active_ = true;
   rng_.seed(0x9E3779B9u ^ (entity_id * 2654435761u));
   pink_.seed(0x85EBCA6Bu ^ (entity_id * 2246822519u));
@@ -29,6 +29,7 @@ void VehicleAudioVoice::reset() noexcept {
   smooth_speed_ = 0.0f;
   smooth_turret_spd_ = 0.0f;
   smooth_elev_spd_ = 0.0f;
+  smooth_doppler_ = 1.0f;
   terrain_weights_.fill(0.0f);
   terrain_weights_[static_cast<size_t>(TerrainSurface::Grass)] = 1.0f;
 
@@ -87,7 +88,8 @@ Vec3 VehicleAudioVoice::world_point(const Vec3& local_offset) const noexcept {
 }
 
 float VehicleAudioVoice::synth_engine_sample(bool simplified_lod,
-                                             float interior_blend_01) noexcept {
+                                             float interior_blend_01,
+                                             float doppler_pitch) noexcept {
   if (lifecycle_ == EngineLifecycle::Off) return 0.0f;
 
   // Lifecycle state machine (startup crank + catch, running, sputter shutdown)
@@ -124,10 +126,11 @@ float VehicleAudioVoice::synth_engine_sample(bool simplified_lod,
     }
   }
 
-  // Firing frequency f0 = (RPM / 60) * (cylinders / (stroke_cycle / 2))
+  // Firing frequency f0 = (RPM / 60) * (cylinders / (stroke_cycle / 2)) * doppler_pitch
   const float firing_per_rev =
       static_cast<float>(profile_.cylinders) / std::max(1.0f, profile_.stroke_cycle * 0.5f);
-  const float firing_hz = clampf((effective_rpm / 60.0f) * firing_per_rev, 12.0f, 450.0f);
+  const float firing_hz =
+      clampf((effective_rpm / 60.0f) * firing_per_rev * doppler_pitch, 12.0f, 680.0f);
   const float rpm_norm =
       clampf((effective_rpm - profile_.idle_rpm) / std::max(100.0f, profile_.max_rpm - profile_.idle_rpm),
              0.0f, 1.2f);
@@ -171,7 +174,8 @@ float VehicleAudioVoice::synth_engine_sample(bool simplified_lod,
 
   // Optional sample-layer blending (crossfades idle & load WAV loops with procedural engine)
   if (!simplified_lod && (idle_sample_ || load_sample_)) {
-    const float pitch_ratio = clampf(effective_rpm / std::max(200.0f, profile_.idle_rpm), 0.5f, 2.5f);
+    const float pitch_ratio =
+        clampf((effective_rpm / std::max(200.0f, profile_.idle_rpm)) * doppler_pitch, 0.35f, 3.2f);
     float sample_mix = 0.0f;
     if (idle_sample_) {
       sample_cursor_idle_ += pitch_ratio;
@@ -196,7 +200,7 @@ float VehicleAudioVoice::synth_engine_sample(bool simplified_lod,
     sig += intake + fan;
 
     if (profile_.turbo_whine_gain > 0.01f) {
-      const float turbo_hz = 1100.0f + rpm_norm * 2400.0f + load * 900.0f;
+      const float turbo_hz = (1100.0f + rpm_norm * 2400.0f + load * 900.0f) * doppler_pitch;
       turbo_phase_ += turbo_hz * inv_sr_;
       if (turbo_phase_ >= 1.0f) turbo_phase_ -= 1.0f;
       sig += std::sin(turbo_phase_ * kTwoPi) * profile_.turbo_whine_gain * load *
@@ -269,7 +273,8 @@ float VehicleAudioVoice::synth_terrain_layer(float speed_norm, float wetness) no
   return terrain_bpf_.process(out + wet_spray) * speed_norm * profile_.terrain_interaction_gain;
 }
 
-float VehicleAudioVoice::synth_locomotion_sample(bool simplified_lod) noexcept {
+float VehicleAudioVoice::synth_locomotion_sample(bool simplified_lod,
+                                                 float doppler_pitch) noexcept {
   // Independent left/right track velocities + overall linear speed
   const float abs_left = std::fabs(target_.left_track_mps);
   const float abs_right = std::fabs(target_.right_track_mps);
@@ -287,8 +292,8 @@ float VehicleAudioVoice::synth_locomotion_sample(bool simplified_lod) noexcept {
   // 1. Tracked / Half-Track differential left & right track cleat clatter
   if (profile_.track_clatter_gain > 0.01f && track_motion > 0.03f) {
     const float pitch_m = std::max(0.06f, profile_.track_pitch_m);
-    const float left_hz = clampf(abs_left / pitch_m, 0.0f, 180.0f);
-    const float right_hz = clampf(abs_right / pitch_m, 0.0f, 180.0f);
+    const float left_hz = clampf((abs_left / pitch_m) * doppler_pitch, 0.0f, 240.0f);
+    const float right_hz = clampf((abs_right / pitch_m) * doppler_pitch, 0.0f, 240.0f);
 
     left_track_phase_ += left_hz * inv_sr_;
     if (left_track_phase_ >= 1.0f) left_track_phase_ -= std::floor(left_track_phase_);
@@ -315,11 +320,12 @@ float VehicleAudioVoice::synth_locomotion_sample(bool simplified_lod) noexcept {
     sig += tire_hum * profile_.wheel_roll_gain * speed_norm;
   }
 
-  // 3. Transmission gear whine (scales with speed & gear)
+  // 3. Transmission gear whine (scales with speed, gear & Doppler)
   if (!simplified_lod && profile_.trans_whine_gain > 0.01f && effective_speed > 0.1f) {
     const float gear_mult = 0.75f + 0.22f * static_cast<float>(std::abs(target_.gear));
-    const float whine_hz = clampf(profile_.trans_whine_base_hz * (0.4f + speed_norm * gear_mult),
-                                  160.0f, 4800.0f);
+    const float whine_hz =
+        clampf(profile_.trans_whine_base_hz * (0.4f + speed_norm * gear_mult) * doppler_pitch,
+               160.0f, 6400.0f);
     trans_phase_ += whine_hz * inv_sr_;
     if (trans_phase_ >= 1.0f) trans_phase_ -= 1.0f;
     sig += (std::sin(trans_phase_ * kTwoPi) * 0.65f + std::sin(trans_phase_ * kTwoPi * 2.0f) * 0.25f) *
@@ -427,14 +433,16 @@ float VehicleAudioVoice::synth_mechanical_sample(float interior_blend_01) noexce
 }
 
 VehicleAudioChannels VehicleAudioVoice::render_sample(bool simplified_lod,
-                                                      float interior_blend_01) noexcept {
+                                                      float interior_blend_01,
+                                                      float doppler_pitch) noexcept {
   // Smooth continuous state parameters
   const float kSmoothFast = 0.0025f;
   smooth_rpm_ += (clampf(target_.rpm, 200.0f, 7000.0f) - smooth_rpm_) * kSmoothFast;
   smooth_load_ += (clampf(target_.load_01, 0.0f, 1.0f) - smooth_load_) * kSmoothFast;
-  smooth_speed_ += (target_.speed_mps - smooth_speed_) * kSmoothFast;
-  smooth_turret_spd_ += (target_.turret_ang_speed - smooth_turret_spd_) * 0.005f;
-  smooth_elev_spd_ += (target_.elevation_ang_speed - smooth_elev_spd_) * 0.005f;
+  smooth_speed_ += (sanitize_float(target_.speed_mps) - smooth_speed_) * kSmoothFast;
+  smooth_turret_spd_ += (sanitize_float(target_.turret_ang_speed) - smooth_turret_spd_) * 0.005f;
+  smooth_elev_spd_ += (sanitize_float(target_.elevation_ang_speed) - smooth_elev_spd_) * 0.005f;
+  smooth_doppler_ += (clampf(doppler_pitch, 0.55f, 1.85f) - smooth_doppler_) * 0.004f;
 
   // Smooth terrain material crossfade (~180 ms time constant)
   const size_t target_surf =
@@ -448,7 +456,9 @@ VehicleAudioChannels VehicleAudioVoice::render_sample(bool simplified_lod,
   // Refresh load-dependent filters every 64 samples (amortized DSP cost)
   if ((filter_update_counter_++ & 63u) == 0u) {
     const float load_cutoff =
-        profile_.exhaust_cutoff_hz * (0.65f + 1.35f * smooth_load_ + 0.45f * clampf(smooth_rpm_ / profile_.max_rpm, 0.0f, 1.0f));
+        profile_.exhaust_cutoff_hz *
+        (0.65f + 1.35f * smooth_load_ +
+         0.45f * clampf(smooth_rpm_ / std::max(100.0f, profile_.max_rpm), 0.0f, 1.0f));
     exhaust_lpf_.configure(dsp::BiquadFilter::Type::LowPass, sample_rate_,
                            clampf(load_cutoff, 140.0f, 5200.0f), 0.85f);
     const float terrain_fc =
@@ -461,8 +471,8 @@ VehicleAudioChannels VehicleAudioVoice::render_sample(bool simplified_lod,
   }
 
   VehicleAudioChannels out{};
-  out.engine = synth_engine_sample(simplified_lod, interior_blend_01);
-  out.locomotion = synth_locomotion_sample(simplified_lod);
+  out.engine = synth_engine_sample(simplified_lod, interior_blend_01, smooth_doppler_);
+  out.locomotion = synth_locomotion_sample(simplified_lod, smooth_doppler_);
   out.mechanical = synth_mechanical_sample(interior_blend_01);
   return out;
 }

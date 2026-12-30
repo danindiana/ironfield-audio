@@ -11,6 +11,10 @@
 #include <iomanip>
 #include <sstream>
 
+#ifdef IAE_HAS_FFTW3F
+#include <fftw3.h>
+#endif
+
 namespace iae::tools {
 
 void make_seamless_loop(streaming::WavData& wav, uint32_t crossfade_frames) {
@@ -125,7 +129,7 @@ AudioQualityMetrics analyze_wav(const streaming::WavData& wav, bool check_loop_s
   m.transient_crest_db = m.peak_dbfs - m.rms_dbfs;
   m.clipped = (peak > 0.999f);
 
-  // Spectral centroid via 2048-point radix-2 FFT centered on peak/mid region
+  // Spectral centroid via 2048-point FFT (uses FFTW3f when linked, radix-2 fallback otherwise)
   constexpr size_t kFftN = 2048;
   std::vector<float> seg(kFftN, 0.0f);
   const uint32_t start_f = (frames > kFftN) ? (frames / 4) : 0;
@@ -134,22 +138,37 @@ AudioQualityMetrics analyze_wav(const streaming::WavData& wav, bool check_loop_s
     for (uint16_t c = 0; c < wav.channels; ++c) {
       mono += wav.samples[static_cast<size_t>(start_f + i) * wav.channels + c];
     }
-    seg[i] = mono / static_cast<float>(wav.channels);
-  }
-  std::vector<std::complex<float>> fft_buf(kFftN);
-  for (size_t i = 0; i < kFftN; ++i) {
     const float win = 0.5f * (1.0f - std::cos(kTwoPi * static_cast<float>(i) / (kFftN - 1)));
-    fft_buf[i] = {seg[i] * win, 0.0f};
+    seg[i] = (mono / static_cast<float>(wav.channels)) * win;
   }
-  dsp::radix2_fft_inplace(fft_buf.data(), kFftN);
 
   double num = 0.0, den = 0.0;
   const double bin_hz = static_cast<double>(wav.sample_rate) / kFftN;
+#ifdef IAE_HAS_FFTW3F
+  std::vector<fftwf_complex> out_spec(kFftN / 2 + 1);
+  fftwf_plan plan = fftwf_plan_dft_r2c_1d(static_cast<int>(kFftN), seg.data(), out_spec.data(),
+                                          FFTW_ESTIMATE);
+  if (plan) {
+    fftwf_execute(plan);
+    for (size_t k = 1; k < kFftN / 2; ++k) {
+      const double re = out_spec[k][0];
+      const double im = out_spec[k][1];
+      const double mag = std::sqrt(re * re + im * im);
+      num += (k * bin_hz) * mag;
+      den += mag;
+    }
+    fftwf_destroy_plan(plan);
+  }
+#else
+  std::vector<std::complex<float>> fft_buf(kFftN);
+  for (size_t i = 0; i < kFftN; ++i) fft_buf[i] = {seg[i], 0.0f};
+  dsp::radix2_fft_inplace(fft_buf.data(), kFftN);
   for (size_t k = 1; k < kFftN / 2; ++k) {
     const double mag = std::abs(fft_buf[k]);
     num += (k * bin_hz) * mag;
     den += mag;
   }
+#endif
   m.spectral_centroid_hz = (den > 1e-9) ? static_cast<float>(num / den) : 0.0f;
 
   // Loop seam discontinuity check

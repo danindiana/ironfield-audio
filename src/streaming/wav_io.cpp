@@ -44,8 +44,9 @@ bool load_wav_file(const std::string& path, WavData& out, std::string* err) {
     return false;
   }
   const std::streamsize sz = f.tellg();
-  if (sz < 44) {
-    if (err) *err = "WAV file too small: " + path;
+  constexpr std::streamsize kMaxWavFileBytes = 256LL * 1024LL * 1024LL;
+  if (sz < 44 || sz > kMaxWavFileBytes) {
+    if (err) *err = "WAV file size out of safe bounds: " + path;
     return false;
   }
   f.seekg(0, std::ios::beg);
@@ -69,12 +70,13 @@ bool load_wav_file(const std::string& path, WavData& out, std::string* err) {
   uint32_t data_size = 0;
   out = WavData{};
 
-  size_t pos = 12;
-  while (pos + 8 <= bytes.size()) {
+  uint64_t pos = 12;
+  const uint64_t total_sz = static_cast<uint64_t>(bytes.size());
+  while (pos + 8 <= total_sz) {
     const uint8_t* id = bytes.data() + pos;
-    const uint32_t chunk_sz = read_u32(bytes.data() + pos + 4);
+    const uint64_t chunk_sz = read_u32(bytes.data() + pos + 4);
     pos += 8;
-    if (pos + chunk_sz > bytes.size()) break;
+    if (chunk_sz > total_sz - pos) break;
 
     if (std::memcmp(id, "fmt ", 4) == 0 && chunk_sz >= 16) {
       audio_format = read_u16(bytes.data() + pos);
@@ -83,7 +85,7 @@ bool load_wav_file(const std::string& path, WavData& out, std::string* err) {
       bits_per_sample = read_u16(bytes.data() + pos + 14);
     } else if (std::memcmp(id, "data", 4) == 0) {
       data_ptr = bytes.data() + pos;
-      data_size = chunk_sz;
+      data_size = static_cast<uint32_t>(chunk_sz);
     } else if (std::memcmp(id, "smpl", 4) == 0 && chunk_sz >= 60) {
       const uint32_t num_loops = read_u32(bytes.data() + pos + 28);
       if (num_loops >= 1) {
@@ -93,11 +95,11 @@ bool load_wav_file(const std::string& path, WavData& out, std::string* err) {
       }
     }
 
-    pos += chunk_sz + (chunk_sz & 1u);
+    pos += chunk_sz + (chunk_sz & 1ull);
   }
 
-  if (!data_ptr || channels == 0 || sample_rate == 0) {
-    if (err) *err = "Missing fmt or data chunk in WAV: " + path;
+  if (!data_ptr || channels == 0 || channels > 8 || sample_rate < 8000 || sample_rate > 192000) {
+    if (err) *err = "Invalid or missing fmt/data chunk in WAV: " + path;
     return false;
   }
 

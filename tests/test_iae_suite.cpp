@@ -6,9 +6,13 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <filesystem>
+#include <fstream>
+#include <limits>
 #include <string>
+#include <thread>
 #include <vector>
 
 using Catch::Approx;
@@ -413,4 +417,284 @@ TEST_CASE("11. Persistent fire cleanup, missing asset handling, save/load, repla
     max_diff = std::max(max_diff, std::fabs(run_a[i] - run_b[i]));
   }
   REQUIRE(max_diff == 0.0f);  // Bit-identical deterministic offline replay!
+}
+
+TEST_CASE("12. Audible Doppler shifts rendered vehicle frequency (approaching > receding)", "[audit][doppler]") {
+  auto measure_zero_crossing_hz = [](float vx_mps) -> float {
+    iae::AudioEngine eng;
+    iae::EngineConfig cfg{};
+    cfg.backend = iae::core::DeviceBackend::Offline;
+    cfg.enable_propagation_delay = false;
+    REQUIRE(eng.initialize(cfg));
+    eng.mixer().set_bus_mute(iae::BusId::Environment, true);
+    eng.mixer().set_bus_mute(iae::BusId::Weather, true);
+
+    iae::AudioEvent sp{};
+    sp.sequence_id = 1; sp.type = iae::AudioEventType::EntitySpawned;
+    sp.entity_id = 1; sp.position = {30.0f, 0.0f, 0.0f}; sp.velocity = {vx_mps, 0.0f, 0.0f}; sp.flags = 1;
+    iae::set_event_profile(sp, "wheeled_recon_6cyl");
+    eng.push_event(sp);
+
+    iae::AudioEvent es{};
+    es.sequence_id = 2; es.type = iae::AudioEventType::EngineStateUpdated;
+    es.entity_id = 1; es.f0 = 2600.0f; es.f3 = 0.6f; es.f4 = 0.6f;
+    eng.push_event(es);
+
+    // Warmup smoothers then analyze steady window
+    (void)render_seconds(eng, 0.25);
+    auto buf = render_seconds(eng, 0.35);
+    size_t crossings = 0;
+    for (size_t i = 2; i < buf.size(); i += 2) {
+      if ((buf[i - 2] <= 0.0f && buf[i] > 0.0f) || (buf[i - 2] >= 0.0f && buf[i] < 0.0f)) {
+        ++crossings;
+      }
+    }
+    return static_cast<float>(crossings) / (2.0f * 0.35f);
+  };
+
+  // Source at +30m: vx = -60 m/s approaches listener at origin; vx = +60 m/s recedes
+  const float hz_approach = measure_zero_crossing_hz(-60.0f);
+  const float hz_recede = measure_zero_crossing_hz(+60.0f);
+  REQUIRE(hz_approach > hz_recede * 1.15f);
+}
+
+TEST_CASE("13. Physical vehicle voice pool evicts distant vehicle for newly spawned nearby vehicle", "[audit][eviction]") {
+  iae::AudioEngine eng;
+  iae::EngineConfig cfg{};
+  cfg.backend = iae::core::DeviceBackend::Offline;
+  REQUIRE(eng.initialize(cfg));
+  eng.mixer().set_bus_mute(iae::BusId::Environment, true);
+  eng.mixer().set_bus_mute(iae::BusId::Weather, true);
+
+  // Fill all 32 physical slots with mid-distant vehicles (180..242 m away)
+  for (uint32_t i = 1; i <= 32; ++i) {
+    iae::AudioEvent sp{};
+    sp.sequence_id = i; sp.type = iae::AudioEventType::EntitySpawned;
+    sp.entity_id = i; sp.position = {180.0f + i * 2.0f, 0.0f, 0.0f}; sp.flags = 1;
+    iae::set_event_profile(sp, "medium_tracked_v8");
+    eng.push_event(sp);
+  }
+  auto far_mix = render_seconds(eng, 0.20);
+  const float far_rms = compute_rms(far_mix);
+
+  // Spawn 33rd vehicle right next to listener (5 m away) -> MUST evict a distant slot and boost RMS!
+  iae::AudioEvent near{};
+  near.sequence_id = 100; near.type = iae::AudioEventType::EntitySpawned;
+  near.entity_id = 33; near.position = {5.0f, 0.0f, 0.0f}; near.flags = 1;
+  iae::set_event_profile(near, "heavy_tracked_v12");
+  eng.push_event(near);
+
+  auto near_mix = render_seconds(eng, 0.25);
+  REQUIRE(compute_rms(near_mix) > far_rms);
+  REQUIRE(compute_rms(near_mix) > 0.05f);
+
+  // Directly verify entity 33 evicted a distant physical voice slot
+  bool found_33 = false;
+  const auto st = eng.serialize_state_json();
+  REQUIRE(st["vehicles"].size() == iae::AudioEngine::kMaxPhysicalVehicleVoices);
+  for (const auto& v : st["vehicles"]) {
+    if (v["entity_id"].get<uint32_t>() == 33) found_33 = true;
+  }
+  REQUIRE(found_33);
+}
+
+TEST_CASE("14. Hostile NaN/Inf events and filter inputs self-heal with strictly finite output", "[audit][nan]") {
+  const float qnan = std::numeric_limits<float>::quiet_NaN();
+  const float inf = std::numeric_limits<float>::infinity();
+
+  // Direct Biquad self-healing test
+  iae::dsp::BiquadFilter f;
+  f.configure(iae::dsp::BiquadFilter::Type::LowPass, 48000.0f, 1000.0f, 0.707f);
+  REQUIRE(std::isfinite(f.process(qnan)));
+  REQUIRE(std::isfinite(f.process(inf)));
+  REQUIRE(std::isfinite(f.process(0.5f)));
+
+  // Full engine hostile NaN event injection
+  iae::AudioEngine eng;
+  iae::EngineConfig cfg{};
+  cfg.backend = iae::core::DeviceBackend::Offline;
+  REQUIRE(eng.initialize(cfg));
+
+  iae::AudioEvent bad{};
+  bad.sequence_id = 1; bad.type = iae::AudioEventType::EntitySpawned;
+  bad.entity_id = 1; bad.position = {qnan, inf, -inf}; bad.velocity = {qnan, 0.0f, 0.0f};
+  bad.forward = {qnan, qnan, qnan}; bad.flags = 1;
+  eng.push_event(bad);
+
+  iae::AudioEvent bad_l{};
+  bad_l.sequence_id = 2; bad_l.type = iae::AudioEventType::ListenerChanged;
+  bad_l.position = {qnan, qnan, qnan}; bad_l.forward = {0.0f, 0.0f, 0.0f};
+  eng.push_event(bad_l);
+
+  auto out = render_seconds(eng, 0.15);
+  for (float s : out) {
+    REQUIRE(std::isfinite(s));
+    REQUIRE(std::fabs(s) <= 1.0f);
+  }
+}
+
+TEST_CASE("15. Save/Load restores virtualizer sources, occluders, active fires, and accessibility", "[audit][saveload]") {
+  iae::AudioEngine eng1;
+  iae::EngineConfig cfg{};
+  cfg.backend = iae::core::DeviceBackend::Offline;
+  REQUIRE(eng1.initialize(cfg));
+
+  iae::AudioEvent sp{};
+  sp.sequence_id = 1; sp.type = iae::AudioEventType::EntitySpawned;
+  sp.entity_id = 42; sp.position = {12.0f, 0.0f, 0.0f}; sp.flags = 1;
+  iae::set_event_profile(sp, "heavy_tracked_v12");
+  eng1.push_event(sp);
+
+  iae::AudioEvent b{};
+  b.sequence_id = 2; b.type = iae::AudioEventType::BuildingStateChanged;
+  b.entity_id = 900; b.position = {6.0f, 3.0f, 0.0f}; b.half_extents = {2.0f, 4.0f, 4.0f}; b.f0 = 1.0f;
+  eng1.push_event(b);
+
+  iae::AudioEvent fire{};
+  fire.sequence_id = 3; fire.type = iae::AudioEventType::VehicleIgnited;
+  fire.entity_id = 42; fire.position = {12.0f, 1.5f, 0.0f}; fire.f0 = 0.9f;
+  eng1.push_event(fire);
+
+  iae::mixer::AccessibilitySettings as{};
+  as.output_layout = iae::OutputLayout::Mono;
+  as.dynamic_range = iae::DynamicRangePreset::HearingAccessible;
+  as.reduced_transient_intensity = true;
+  eng1.post_accessibility(as);
+
+  (void)render_seconds(eng1, 0.1);
+  const auto saved = eng1.serialize_state_json();
+
+  iae::AudioEngine eng2;
+  REQUIRE(eng2.initialize(cfg));
+  REQUIRE(eng2.restore_state_json(saved));
+  (void)render_seconds(eng2, 0.1);
+
+  REQUIRE(eng2.telemetry().logical_sources == 1);
+  REQUIRE(eng2.acoustics().active_occluder_count() == 1);
+  REQUIRE(eng2.mixer().accessibility().output_layout == iae::OutputLayout::Mono);
+  REQUIRE(eng2.mixer().accessibility().reduced_transient_intensity == true);
+  REQUIRE(eng2.serialize_state_json()["fires"].size() == 1);
+}
+
+TEST_CASE("16. Chunked DoubleBufferedAudioStream streams multi-page WAV without underruns", "[audit][streaming]") {
+  const std::string path = "/tmp/iae_stream_test.wav";
+  iae::streaming::WavData wav{};
+  wav.sample_rate = 48000;
+  wav.channels = 2;
+  constexpr uint32_t kFrames = 12000;  // ~3 pages (kPageFrames = 4096)
+  wav.samples.resize(kFrames * 2);
+  for (uint32_t f = 0; f < kFrames; ++f) {
+    const float v = 0.5f * std::sin(iae::kTwoPi * 440.0f * static_cast<float>(f) / 48000.0f);
+    wav.samples[f * 2] = v;
+    wav.samples[f * 2 + 1] = v;
+  }
+  REQUIRE(iae::streaming::write_wav_file(path, wav, false));
+
+  iae::streaming::DoubleBufferedAudioStream stream;
+  REQUIRE(stream.open(path, true));
+
+  float max_err = 0.0f;
+  for (uint32_t f = 0; f < kFrames + 1500; ++f) {
+    if ((f % 2048u) == 0u) stream.service_io();
+    const float s = stream.read_next_mono_rt();
+    const float expected =
+        0.5f * std::sin(iae::kTwoPi * 440.0f * static_cast<float>(f % kFrames) / 48000.0f);
+    max_err = std::max(max_err, std::fabs(s - expected));
+  }
+  REQUIRE(stream.underruns() == 0);
+  REQUIRE(max_err < 0.001f);
+  stream.close();
+  std::filesystem::remove(path);
+}
+
+TEST_CASE("17. Malformed and overflow-chunk WAV files are rejected safely", "[audit][wav_hardening]") {
+  const std::string bad_path = "/tmp/iae_bad_chunk.wav";
+  {
+    std::ofstream f(bad_path, std::ios::binary | std::ios::trunc);
+    // Valid RIFF/WAVE header followed by fmt chunk claiming 0xFFFFFFFF size!
+    const uint8_t payload[48] = {
+        'R','I','F','F', 40,0,0,0, 'W','A','V','E',
+        'f','m','t',' ', 0xFF,0xFF,0xFF,0xFF,
+        1,0, 99,0, 0,0,0,0, 0,0,0,0, 0,0, 16,0,
+        'd','a','t','a', 4,0,0,0, 0,0,0,0
+    };
+    f.write(reinterpret_cast<const char*>(payload), sizeof(payload));
+  }
+  iae::streaming::WavData out{};
+  std::string err;
+  REQUIRE_FALSE(iae::streaming::load_wav_file(bad_path, out, &err));
+  REQUIRE_FALSE(err.empty());
+  std::filesystem::remove(bad_path);
+}
+
+TEST_CASE("18. Sliding-window LookaheadLimiter clamps staggered impulses smoothly", "[audit][limiter]") {
+  iae::dsp::LookaheadLimiter lim;
+  lim.init(48000.0f, -0.5f, 50.0f);
+  const float ceil_lin = lim.ceiling_linear();
+
+  float max_out = 0.0f;
+  for (int i = 0; i < 600; ++i) {
+    float l = (i == 50 || i == 90 || i == 110) ? 10.0f : 0.25f;
+    float r = l;
+    lim.process_stereo(l, r);
+    REQUIRE(std::isfinite(l));
+    REQUIRE(std::isfinite(r));
+    max_out = std::max(max_out, std::max(std::fabs(l), std::fabs(r)));
+  }
+  REQUIRE(max_out <= ceil_lin + 1e-5f);
+  REQUIRE(lim.last_gain_reduction_db() > 0.0f);
+}
+
+TEST_CASE("19. Concurrent RT render & UI/sim control stress test (TSan race verification)", "[audit][concurrency]") {
+  iae::AudioEngine eng;
+  iae::EngineConfig cfg{};
+  cfg.backend = iae::core::DeviceBackend::Offline;
+  REQUIRE(eng.initialize(cfg));
+
+  std::atomic<bool> stop{false};
+  std::thread rt_thread([&]() {
+    std::array<float, 512> buf{};
+    while (!stop.load(std::memory_order_acquire)) {
+      eng.render_offline_block(buf.data(), 256);
+    }
+  });
+
+  // Main/UI thread concurrently pushes events, mixer/accessibility/reverb controls, and reads snapshots
+  std::array<float, iae::AudioEngine::kWaveformScopeSize> scope{};
+  for (uint32_t i = 0; i < 400; ++i) {
+    iae::AudioEvent ev{};
+    ev.sequence_id = i + 1;
+    ev.type = (i % 20 == 0) ? iae::AudioEventType::EntitySpawned
+                            : iae::AudioEventType::VehicleMotionUpdated;
+    ev.entity_id = (i % 8) + 1;
+    ev.position = {static_cast<float>(i % 50), 0.0f, 5.0f};
+    ev.flags = 1;
+    iae::set_event_profile(ev, "medium_tracked_v8");
+    eng.push_event(ev);
+
+    if (i % 15 == 0) {
+      eng.post_bus_control(iae::BusId::VehicleEngines, 0.8f + 0.01f * (i % 10), false);
+      iae::mixer::AccessibilitySettings as{};
+      as.output_layout = static_cast<iae::OutputLayout>(i % 3);
+      as.dynamic_range = static_cast<iae::DynamicRangePreset>(i % 4);
+      eng.post_accessibility(as);
+      eng.post_soundscape(static_cast<iae::SoundscapeKind>(i % 10));
+      eng.post_thunder(0.7f);
+    }
+
+    auto tel = eng.telemetry();
+    auto sub = eng.latest_subtitle();
+    eng.copy_scope_waveform(scope);
+    (void)tel;
+    (void)sub;
+    std::this_thread::yield();
+  }
+
+  // Ensure RT thread genuinely rendered multiple concurrent blocks before stopping
+  while (eng.telemetry().total_blocks_rendered < 16) {
+    std::this_thread::yield();
+  }
+  stop.store(true, std::memory_order_release);
+  rt_thread.join();
+  REQUIRE(eng.telemetry().total_blocks_rendered >= 16);
 }

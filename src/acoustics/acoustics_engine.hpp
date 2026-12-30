@@ -73,6 +73,9 @@ class AcousticsEngine {
   AcousticZone query_listener_zone(const Vec3& listener_pos) const noexcept;
 
   const PerspectiveAcoustics& perspective() const noexcept { return current_persp_; }
+  const std::array<AcousticOccluderProxy, kMaxOccluders>& occluders() const noexcept {
+    return occluders_;
+  }
   uint32_t active_occluder_count() const noexcept;
 
  private:

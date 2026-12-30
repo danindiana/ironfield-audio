@@ -87,10 +87,60 @@ uint64_t AudioResourceCache::total_memory_bytes() const {
 
 bool DoubleBufferedAudioStream::open(const std::string& wav_path, bool loop) {
   close();
-  std::string err;
-  if (!load_wav_file(wav_path, backing_file_, &err) || backing_file_.frame_count() == 0) {
+  file_.open(wav_path, std::ios::binary);
+  if (!file_.is_open()) return false;
+
+  uint8_t hdr[12]{};
+  if (!file_.read(reinterpret_cast<char*>(hdr), 12)) return false;
+  if (std::memcmp(hdr, "RIFF", 4) != 0 || std::memcmp(hdr + 8, "WAVE", 4) != 0) return false;
+
+  auto rd16 = [](const uint8_t* p) -> uint16_t {
+    return static_cast<uint16_t>(p[0]) | (static_cast<uint16_t>(p[1]) << 8);
+  };
+  auto rd32 = [](const uint8_t* p) -> uint32_t {
+    return static_cast<uint32_t>(p[0]) | (static_cast<uint32_t>(p[1]) << 8) |
+           (static_cast<uint32_t>(p[2]) << 16) | (static_cast<uint32_t>(p[3]) << 24);
+  };
+
+  bool got_fmt = false, got_data = false;
+  uint32_t data_bytes = 0;
+  while (file_.good()) {
+    uint8_t chdr[8]{};
+    if (!file_.read(reinterpret_cast<char*>(chdr), 8)) break;
+    const uint32_t csz = rd32(chdr + 4);
+    if (std::memcmp(chdr, "fmt ", 4) == 0 && csz >= 16) {
+      uint8_t fbuf[16]{};
+      if (!file_.read(reinterpret_cast<char*>(fbuf), 16)) break;
+      audio_format_ = rd16(fbuf);
+      channels_ = rd16(fbuf + 2);
+      bits_per_sample_ = rd16(fbuf + 14);
+      if (csz > 16) file_.seekg(static_cast<std::streamoff>(csz - 16), std::ios::cur);
+      got_fmt = true;
+    } else if (std::memcmp(chdr, "data", 4) == 0) {
+      data_offset_bytes_ = static_cast<uint64_t>(file_.tellg());
+      data_bytes = csz;
+      got_data = true;
+      break;
+    } else {
+      file_.seekg(static_cast<std::streamoff>(csz + (csz & 1u)), std::ios::cur);
+    }
+  }
+
+  const bool supported = (audio_format_ == 1 && bits_per_sample_ == 16) ||
+                         (audio_format_ == 3 && bits_per_sample_ == 32);
+  if (!got_fmt || !got_data || !supported || channels_ == 0 || channels_ > 8) {
+    close();
     return false;
   }
+
+  const uint32_t frame_bytes = static_cast<uint32_t>(channels_) * (bits_per_sample_ / 8u);
+  total_frames_ = data_bytes / std::max(1u, frame_bytes);
+  if (total_frames_ == 0) {
+    close();
+    return false;
+  }
+
+  io_scratch_.resize(static_cast<size_t>(kPageFrames) * frame_bytes);
   path_ = wav_path;
   loop_ = loop;
   file_cursor_ = 0;
@@ -108,36 +158,62 @@ void DoubleBufferedAudioStream::close() {
     p.ready.store(false, std::memory_order_release);
     p.valid_frames.store(0, std::memory_order_release);
   }
-  backing_file_ = WavData{};
+  if (file_.is_open()) file_.close();
+  io_scratch_.clear();
+  total_frames_ = 0;
+  file_cursor_ = 0;
 }
 
 void DoubleBufferedAudioStream::refill_page(int page_idx) {
   Page& page = pages_[page_idx];
-  const uint32_t total = backing_file_.frame_count();
-  const uint16_t ch = backing_file_.channels;
-  if (total == 0 || ch == 0) {
+  if (!file_.is_open() || total_frames_ == 0 || channels_ == 0) {
     page.valid_frames.store(0, std::memory_order_release);
     page.ready.store(false, std::memory_order_release);
     return;
   }
 
+  const uint32_t bps = bits_per_sample_ / 8u;
+  const uint32_t frame_bytes = static_cast<uint32_t>(channels_) * bps;
+  const float inv_ch = 1.0f / static_cast<float>(channels_);
   uint32_t filled = 0;
-  const float inv_ch = 1.0f / static_cast<float>(ch);
+
   while (filled < kPageFrames) {
-    if (file_cursor_ >= total) {
+    if (file_cursor_ >= total_frames_) {
       if (loop_) {
         file_cursor_ = 0;
       } else {
         break;
       }
     }
-    float sum = 0.0f;
-    for (uint16_t c = 0; c < ch; ++c) {
-      sum += backing_file_.samples[static_cast<size_t>(file_cursor_) * ch + c];
+    const uint32_t want = std::min(static_cast<uint32_t>(kPageFrames) - filled,
+                                   total_frames_ - file_cursor_);
+    const uint64_t byte_off = data_offset_bytes_ + static_cast<uint64_t>(file_cursor_) * frame_bytes;
+    file_.clear();
+    file_.seekg(static_cast<std::streamoff>(byte_off), std::ios::beg);
+    file_.read(reinterpret_cast<char*>(io_scratch_.data()),
+               static_cast<std::streamsize>(want) * frame_bytes);
+    const uint32_t got_frames = static_cast<uint32_t>(file_.gcount()) / frame_bytes;
+    if (got_frames == 0) break;
+
+    for (uint32_t f = 0; f < got_frames; ++f) {
+      float sum = 0.0f;
+      const uint8_t* fp = io_scratch_.data() + static_cast<size_t>(f) * frame_bytes;
+      for (uint16_t c = 0; c < channels_; ++c) {
+        if (audio_format_ == 1 && bits_per_sample_ == 16) {
+          const int16_t s16 = static_cast<int16_t>(
+              static_cast<uint16_t>(fp[c * 2]) | (static_cast<uint16_t>(fp[c * 2 + 1]) << 8));
+          sum += static_cast<float>(s16) * (1.0f / 32768.0f);
+        } else {
+          float vf = 0.0f;
+          std::memcpy(&vf, fp + c * 4, 4);
+          sum += clampf(vf, -1.0f, 1.0f);
+        }
+      }
+      page.samples[filled++] = sum * inv_ch;
     }
-    page.samples[filled++] = sum * inv_ch;
-    ++file_cursor_;
+    file_cursor_ += got_frames;
   }
+
   page.valid_frames.store(filled, std::memory_order_release);
   page.ready.store(filled > 0, std::memory_order_release);
 }
@@ -158,13 +234,14 @@ float DoubleBufferedAudioStream::read_next_mono_rt() noexcept {
     underruns_.fetch_add(1, std::memory_order_relaxed);
     return 0.0f;
   }
-  const uint32_t valid = cur.valid_frames.load(std::memory_order_relaxed);
+  const uint32_t valid = cur.valid_frames.load(std::memory_order_acquire);
   if (rt_cursor_ >= valid) {
     cur.ready.store(false, std::memory_order_release);
     rt_page_ ^= 1;
     rt_cursor_ = 0;
     Page& next = pages_[rt_page_];
-    if (!next.ready.load(std::memory_order_acquire)) {
+    if (!next.ready.load(std::memory_order_acquire) ||
+        next.valid_frames.load(std::memory_order_acquire) == 0) {
       underruns_.fetch_add(1, std::memory_order_relaxed);
       return 0.0f;
     }

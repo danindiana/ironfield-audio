@@ -53,9 +53,14 @@ struct VehicleAudioChannels {
 // RT-safe multi-layer procedural vehicle synthesizer (zero allocations during render)
 class VehicleAudioVoice {
  public:
+  void init(uint32_t entity_id, const VehicleProfilePod& profile, float sample_rate,
+            const streaming::AudioClip* idle_sample = nullptr,
+            const streaming::AudioClip* load_sample = nullptr) noexcept;
   void init(uint32_t entity_id, const VehicleSoundProfile& profile, float sample_rate,
-            std::shared_ptr<const streaming::AudioClip> idle_sample = nullptr,
-            std::shared_ptr<const streaming::AudioClip> load_sample = nullptr) noexcept;
+            const streaming::AudioClip* idle_sample = nullptr,
+            const streaming::AudioClip* load_sample = nullptr) noexcept {
+    init(entity_id, to_profile_pod(profile), sample_rate, idle_sample, load_sample);
+  }
 
   void reset() noexcept;
 
@@ -68,7 +73,7 @@ class VehicleAudioVoice {
 
   void set_snapshot(const VehicleSimSnapshot& snap) noexcept { target_ = snap; }
   const VehicleSimSnapshot& snapshot() const noexcept { return target_; }
-  const VehicleSoundProfile& profile() const noexcept { return profile_; }
+  const VehicleProfilePod& profile() const noexcept { return profile_; }
   EngineLifecycle lifecycle() const noexcept { return lifecycle_; }
   uint32_t entity_id() const noexcept { return entity_id_; }
   bool active() const noexcept { return active_; }
@@ -80,12 +85,14 @@ class VehicleAudioVoice {
   Vec3 turret_world_pos() const noexcept { return world_point(profile_.turret_local_pos); }
 
   // Synthesize one mono sample split across Engine, Locomotion, and Mechanical buses
-  // simplified_lod=true runs a lower-cost intermediate-tier path for distant vehicles
-  VehicleAudioChannels render_sample(bool simplified_lod, float interior_blend_01) noexcept;
+  // doppler_pitch modulates rendered engine/transmission/track/sample frequencies smoothly
+  VehicleAudioChannels render_sample(bool simplified_lod, float interior_blend_01,
+                                     float doppler_pitch = 1.0f) noexcept;
 
  private:
-  float synth_engine_sample(bool simplified_lod, float interior_blend_01) noexcept;
-  float synth_locomotion_sample(bool simplified_lod) noexcept;
+  float synth_engine_sample(bool simplified_lod, float interior_blend_01,
+                            float doppler_pitch) noexcept;
+  float synth_locomotion_sample(bool simplified_lod, float doppler_pitch) noexcept;
   float synth_mechanical_sample(float interior_blend_01) noexcept;
   float synth_terrain_layer(float speed_norm, float wetness) noexcept;
 
@@ -93,7 +100,7 @@ class VehicleAudioVoice {
   bool active_ = false;
   float sample_rate_ = 48000.0f;
   float inv_sr_ = 1.0f / 48000.0f;
-  VehicleSoundProfile profile_{};
+  VehicleProfilePod profile_{};
   VehicleSimSnapshot target_{};
   EngineLifecycle lifecycle_ = EngineLifecycle::Running;
   float lifecycle_timer_ = 0.0f;
@@ -104,6 +111,7 @@ class VehicleAudioVoice {
   float smooth_speed_ = 0.0f;
   float smooth_turret_spd_ = 0.0f;
   float smooth_elev_spd_ = 0.0f;
+  float smooth_doppler_ = 1.0f;
   std::array<float, kTerrainSurfaceCount> terrain_weights_{};
 
   // Oscillator phases
@@ -126,9 +134,9 @@ class VehicleAudioVoice {
   float susp_bump_env_ = 0.0f;
   float damage_rattle_env_ = 0.0f;
 
-  // Optional sample-layer playback cursors
-  std::shared_ptr<const streaming::AudioClip> idle_sample_;
-  std::shared_ptr<const streaming::AudioClip> load_sample_;
+  // Optional non-owning sample-layer pointers (zero atomic refcount overhead on RT thread)
+  const streaming::AudioClip* idle_sample_ = nullptr;
+  const streaming::AudioClip* load_sample_ = nullptr;
   double sample_cursor_idle_ = 0.0;
   double sample_cursor_load_ = 0.0;
 

@@ -12,7 +12,7 @@
       "relative_path": "samples/soundscape_9.wav",
       "rms_dbfs": -13.800590515136719,
       "role": "soundscape_loop",
-      "spectral_centroid_hz": 6172.3583984375,
+      "spectral_centroid_hz": 6172.3603515625,
       "transient_crest_db": 12.000590324401855
     }
   ],

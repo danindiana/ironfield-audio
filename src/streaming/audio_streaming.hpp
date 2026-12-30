@@ -101,8 +101,14 @@ class DoubleBufferedAudioStream {
 
   std::string path_;
   bool loop_ = true;
-  WavData backing_file_;  // Loaded incrementally or from WAV stream
+  std::ifstream file_;
+  uint64_t data_offset_bytes_ = 0;
+  uint32_t total_frames_ = 0;
+  uint16_t audio_format_ = 1;
+  uint16_t channels_ = 1;
+  uint16_t bits_per_sample_ = 16;
   uint32_t file_cursor_ = 0;
+  std::vector<uint8_t> io_scratch_;
   std::atomic<bool> open_{false};
   std::array<Page, 2> pages_{};
   int rt_page_ = 0;

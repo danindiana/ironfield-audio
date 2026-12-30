@@ -12,7 +12,7 @@
       "relative_path": "samples/mech_articulation_10.wav",
       "rms_dbfs": -7.891140937805176,
       "role": "mechanical",
-      "spectral_centroid_hz": 8831.4306640625,
+      "spectral_centroid_hz": 8831.4384765625,
       "transient_crest_db": 6.0911407470703125
     }
   ],

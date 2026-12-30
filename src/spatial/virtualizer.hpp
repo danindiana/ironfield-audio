@@ -109,10 +109,29 @@ class SourceVirtualizer {
     uint32_t idx;
     float score;
   };
+  struct HashSlot {
+    uint32_t key = 0;
+    int32_t index = -1;  // -1 empty, -2 tombstone
+  };
+  static constexpr size_t kHashCap = 32768;  // Power of two; zero RT allocs, O(1) lookup!
+  static constexpr size_t kHashMask = kHashCap - 1;
+  static uint32_t hash_entity(uint32_t eid) noexcept {
+    eid ^= eid >> 16;
+    eid *= 0x7feb352du;
+    eid ^= eid >> 15;
+    eid *= 0x846ca68bu;
+    eid ^= eid >> 16;
+    return eid;
+  }
+  int32_t hash_find(uint32_t entity_id) const noexcept;
+  void hash_insert(uint32_t entity_id, int32_t slot_index) noexcept;
+  void hash_erase(uint32_t entity_id) noexcept;
 
   VirtualizerBudgets budgets_{};
   std::vector<VirtualSourceState> sources_;
   std::vector<CandidateRef> scratch_candidates_;  // Pre-allocated! Zero RT allocs!
+  std::vector<HashSlot> hash_table_;              // Pre-allocated O(1) index
+  std::vector<uint32_t> free_list_;               // Pre-allocated reusable slot stack
   std::array<DistantClusterSector, kClusterSectors> clusters_{};
   VirtualizerStats stats_{};
 };

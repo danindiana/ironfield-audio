@@ -127,6 +127,7 @@ class EffectsAudioEngine {
 
   uint32_t active_transient_count() const noexcept;
   uint32_t active_fire_count() const noexcept;
+  const std::array<PersistentFireEmitter, kMaxFires>& fires() const noexcept { return fires_; }
 
  private:
   TransientVoice* allocate_transient(TransientKind kind) noexcept;

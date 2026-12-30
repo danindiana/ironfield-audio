@@ -110,6 +110,12 @@ int main(int argc, char** argv) {
   int dr_preset = 1;   // Balanced
   bool reduced_transients = false;
   bool fire_active = false;
+  std::array<float, iae::kBusCount> ui_bus_gains{};
+  std::array<bool, iae::kBusCount> ui_bus_mutes{};
+  for (size_t b = 0; b < iae::kBusCount; ++b) {
+    ui_bus_gains[b] = (b == static_cast<size_t>(iae::BusId::Music)) ? 0.65f : 1.0f;
+    ui_bus_mutes[b] = false;
+  }
 
   std::array<float, iae::AudioEngine::kWaveformScopeSize> scope{};
   std::array<float, iae::AudioEngine::kWaveformScopeSize / 2> spectrum_db{};
@@ -208,7 +214,7 @@ int main(int argc, char** argv) {
     }
 
     engine.set_manual_occlusion_override(manual_occ);
-    engine.set_soundscape(static_cast<iae::SoundscapeKind>(soundscape_idx));
+    engine.post_soundscape(static_cast<iae::SoundscapeKind>(soundscape_idx));
 
     if (offline_audio) {
       engine.render_offline_block(offline_sink.data(), 256);
@@ -298,7 +304,7 @@ int main(int argc, char** argv) {
       else if (reverb_preset == 1) { z.reverb_t60_sec = 0.55f; z.reverb_damping_01 = 0.65f; z.early_reflections = 0.18f; }
       else if (reverb_preset == 2) { z.reverb_t60_sec = 1.65f; z.reverb_damping_01 = 0.30f; z.early_reflections = 0.42f; }
       else { z.reverb_t60_sec = 2.35f; z.reverb_damping_01 = 0.22f; z.early_reflections = 0.55f; }
-      engine.acoustics().upsert_zone(z);
+      engine.post_reverb_zone(z);
     }
 
     ImGui::Separator();
@@ -310,7 +316,7 @@ int main(int argc, char** argv) {
     static const char* kRainSurf[6] = {"Vehicle Metal", "Windows", "Soil", "Water", "Roofs", "Vegetation"};
     ImGui::Combo("Rain Surface", &rain_surf, kRainSurf, 6);
     ImGui::SliderFloat("Shelter", &shelter, 0.0f, 1.0f);
-    if (ImGui::Button("Trigger Thunder")) engine.trigger_thunder(0.95f);
+    if (ImGui::Button("Trigger Thunder")) engine.post_thunder(0.95f);
 
     ImGui::Separator();
     ImGui::Text("Gameplay Effect & Dialogue Previews:");
@@ -364,17 +370,18 @@ int main(int argc, char** argv) {
       as.output_layout = static_cast<iae::OutputLayout>(layout_idx);
       as.dynamic_range = static_cast<iae::DynamicRangePreset>(dr_preset);
       as.reduced_transient_intensity = reduced_transients;
-      engine.mixer().set_accessibility(as);
+      engine.post_accessibility(as);
     }
     ImGui::Separator();
     for (size_t b = 0; b < iae::kBusCount; ++b) {
       const auto id = static_cast<iae::BusId>(b);
-      auto cfg_b = engine.mixer().bus_config(id);
       ImGui::PushID(static_cast<int>(b));
-      if (ImGui::Checkbox("##m", &cfg_b.muted)) engine.mixer().set_bus_mute(id, cfg_b.muted);
+      bool changed = false;
+      changed |= ImGui::Checkbox("##m", &ui_bus_mutes[b]);
       ImGui::SameLine();
-      if (ImGui::SliderFloat(iae::bus_name(id), &cfg_b.gain_linear, 0.0f, 2.0f)) {
-        engine.mixer().set_bus_gain(id, cfg_b.gain_linear);
+      changed |= ImGui::SliderFloat(iae::bus_name(id), &ui_bus_gains[b], 0.0f, 2.0f);
+      if (changed) {
+        engine.post_bus_control(id, ui_bus_gains[b], ui_bus_mutes[b]);
       }
       ImGui::PopID();
     }

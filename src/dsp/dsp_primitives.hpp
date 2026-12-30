@@ -85,13 +85,14 @@ class BiquadFilter {
                  float gain_db = 0.0f) noexcept;
 
   inline float process(float x) noexcept {
+    x = sanitize_float(x, 0.0f);
     const float y = b0_ * x + z1_;
     z1_ = b1_ * x - a1_ * y + z2_;
     z2_ = b2_ * x - a2_ * y;
-    // Flush denormals
-    if (std::fabs(z1_) < 1e-24f) z1_ = 0.0f;
-    if (std::fabs(z2_) < 1e-24f) z2_ = 0.0f;
-    return y;
+    // Flush denormals and self-heal any transient NaN/Inf
+    if (!std::isfinite(z1_) || std::fabs(z1_) < 1e-24f) z1_ = 0.0f;
+    if (!std::isfinite(z2_) || std::fabs(z2_) < 1e-24f) z2_ = 0.0f;
+    return std::isfinite(y) ? y : 0.0f;
   }
 
  private:
@@ -155,6 +156,7 @@ class HadamardFdnReverb {
   float damp_coeff_ = 0.35f;
   float early_level_ = 0.25f;
   size_t active_delays_[4]{1499, 2111, 2857, 3691};
+  size_t active_early_taps_[4]{191, 419, 677, 941};
   float lp_state_[4]{0.0f, 0.0f, 0.0f, 0.0f};
   size_t write_idx_[4]{0, 0, 0, 0};
   std::array<std::array<float, kMaxDelay>, 4> lines_{};
@@ -186,6 +188,7 @@ class DynamicsCompressor {
 class LookaheadLimiter {
  public:
   void init(float sample_rate, float ceiling_db = -0.3f, float release_ms = 60.0f) noexcept;
+  void set_ceiling_and_release(float ceiling_db, float release_ms) noexcept;
   void reset() noexcept;
   void process_stereo(float& l, float& r) noexcept;
   float last_gain_reduction_db() const noexcept { return last_gr_db_; }
@@ -195,12 +198,14 @@ class LookaheadLimiter {
   static constexpr size_t kLookaheadSamples = 128;  // ~2.67 ms @ 48 kHz
   float sample_rate_ = 48000.0f;
   float ceiling_lin_ = 0.966f;
+  float attack_coeff_ = 0.03f;
   float release_coeff_ = 0.999f;
   float gain_ = 1.0f;
   float last_gr_db_ = 0.0f;
   size_t write_pos_ = 0;
   std::array<float, kLookaheadSamples> buf_l_{};
   std::array<float, kLookaheadSamples> buf_r_{};
+  std::array<float, kLookaheadSamples> peak_ring_{};
 };
 
 // Tactical Radio Bandpass + Saturation + Squelch DSP

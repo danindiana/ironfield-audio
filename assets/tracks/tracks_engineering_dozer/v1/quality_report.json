@@ -12,7 +12,7 @@
       "relative_path": "samples/track_loop.wav",
       "rms_dbfs": -18.678184509277344,
       "role": "track_loop",
-      "spectral_centroid_hz": 3905.2734375,
+      "spectral_centroid_hz": 3905.278564453125,
       "transient_crest_db": 16.878183364868164
     }
   ],

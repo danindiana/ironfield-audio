@@ -12,7 +12,7 @@
       "relative_path": "samples/explosion_profile_2.wav",
       "rms_dbfs": -15.971546173095703,
       "role": "explosion",
-      "spectral_centroid_hz": 6564.3857421875,
+      "spectral_centroid_hz": 6564.3876953125,
       "transient_crest_db": 14.17154598236084
     }
   ],

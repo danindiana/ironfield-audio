@@ -283,20 +283,33 @@ int main(int argc, char** argv) {
   spawn(2, "medium_tracked_v8", {-4.0f, 0.0f, -16.0f});
   spawn(3, "wheeled_recon_6cyl", {85.0f, 0.0f, 14.0f});
 
-  // Register distant virtualized battlefield vehicles for spatial clustering demonstration
+  // Register distant virtualized battlefield vehicles & building occluder via lock-free events (TSan-clean!)
   for (uint32_t k = 0; k < extra_virtual_sources; ++k) {
-    iae::spatial::VirtualSourceState vs{};
-    vs.entity_id = 1000 + k;
-    vs.category = iae::spatial::SourceCategory::Vehicle;
+    iae::AudioEvent ev{};
+    ev.sequence_id = ++seq;
+    ev.type = iae::AudioEventType::EntitySpawned;
+    ev.entity_id = 1000 + k;
     const float ang = static_cast<float>(k) * 0.6180339f * iae::kTwoPi;
     const float rad = 180.0f + static_cast<float>(k % 45) * 11.0f;
-    vs.position = {std::cos(ang) * rad, 0.0f, std::sin(ang) * rad};
-    vs.activity_energy = 0.7f;
-    engine.upsert_virtual_source_direct(vs);
+    ev.position = {std::cos(ang) * rad, 0.0f, std::sin(ang) * rad};
+    ev.forward = {1.0f, 0.0f, 0.0f};
+    ev.flags = 1;
+    iae::set_event_profile(ev, "medium_tracked_v8");
+    engine.push_event(ev);
   }
 
-  // Register an acoustic occluder building
-  engine.acoustics().update_building_state(500, {32.0f, 4.0f, 8.0f}, {6.0f, 5.0f, 6.0f}, 1.0f, false);
+  // Register an acoustic occluder building via lock-free event
+  {
+    iae::AudioEvent b{};
+    b.sequence_id = ++seq;
+    b.type = iae::AudioEventType::BuildingStateChanged;
+    b.entity_id = 500;
+    b.position = {32.0f, 4.0f, 8.0f};
+    b.half_extents = {6.0f, 5.0f, 6.0f};
+    b.f0 = 1.0f;
+    b.flags = 0;
+    engine.push_event(b);
+  }
 
   bool fired_discharge = false, fired_explosion = false, ignited_fire = false;
   bool extinguished_fire = false, collapsed_bldg = false, spoke_radio = false;

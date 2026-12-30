@@ -12,7 +12,7 @@
       "relative_path": "samples/engine_idle.wav",
       "rms_dbfs": -9.32303237915039,
       "role": "engine_idle",
-      "spectral_centroid_hz": 1272.7242431640625,
+      "spectral_centroid_hz": 1272.732421875,
       "transient_crest_db": 7.523032188415527
     },
     {
@@ -26,7 +26,7 @@
       "relative_path": "samples/engine_load_high.wav",
       "rms_dbfs": -9.143205642700195,
       "role": "engine_load_high",
-      "spectral_centroid_hz": 1189.55517578125,
+      "spectral_centroid_hz": 1189.565673828125,
       "transient_crest_db": 7.343205451965332
     }
   ],

@@ -12,7 +12,7 @@
       "relative_path": "samples/weather_layer_15.wav",
       "rms_dbfs": -13.17982292175293,
       "role": "weather",
-      "spectral_centroid_hz": 1021.0162963867188,
+      "spectral_centroid_hz": 1021.0197143554688,
       "transient_crest_db": 11.37982177734375
     }
   ],

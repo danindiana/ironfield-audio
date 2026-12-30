@@ -1,4 +1,4 @@
-# Ironfield Audio Engine (IAE) — Verification & Benchmark Report
+# Ironfield Audio Engine (IAE) — Verification, Benchmark & Adversarial Audit Report
 
 **Host:** `calisota` (Ubuntu 24.04.5 LTS, Linux `7.0.0-56-generic`, AMD Ryzen 9 7950X3D, 188 GiB RAM, PipeWire 1.0.5 + USB Audio, RTX 4080 SUPER + RTX 5070)  
 **Build Configuration:** GCC 13.3.0 (`-std=c++20 -O3 -ffp-contract=off -fno-fast-math -fexcess-precision=standard`), Ninja 1.11.1  
@@ -6,58 +6,56 @@
 
 ---
 
-## 1. Automated Verification Results
+## 1. Automated Verification Results (Post-Adversarial Audit)
 
 | Check | Command | Measured Result |
 |---|---|---|
-| Release Regression Suite | `ctest --test-dir build --output-on-failure` | **11 / 11 test cases passed** (`4,175` assertions, `0.05 s`) |
-| ASan + UBSan Suite | `ctest --test-dir build-asan --output-on-failure` | **11 / 11 test cases passed** (`0` leaks, `0` UB/OOB errors, `0.23 s`) |
+| Release Regression Suite | `ctest --test-dir build --output-on-failure` | **19 / 19 test cases passed** (`34,208` assertions, `0.17 s`) |
+| ASan + UBSan Suite | `ctest --test-dir build-asan --output-on-failure` | **19 / 19 test cases passed** (`0` leaks, `0` UB/OOB errors, `0.76 s`) |
+| ThreadSanitizer (TSan) Suite | `setarch x86_64 -R ./build-tsan/iae_tests` | **19 / 19 test cases passed** (`34,208` assertions, **0 data races** in IAE!) |
+| Live PipeWire TSan Run | `setarch x86_64 -R ./build-tsan/iae_demo --live --duration 0.6` | **0 data races in IAE** (only 1 expected uninstrumented system `libpulsecommon-16.1.so` warning) |
 | Audio Laboratory GUI Smoke Test | `DISPLAY=:0.0 ./build/iae_audio_lab --smoke-frames 12` | **Passed** (`exit 0`, X11 + OpenGL3 + Dear ImGui + live PipeWire audio) |
-| Offline Synthetic Demo WAV | `./build/iae_demo --offline-wav reports/demo_mix.wav --duration 14.0` | **Passed** (`14.0 s`, peak `-1.06 dBFS`, RMS `-14.85 dBFS`, clipped: **NO**, avg callback `172.1 us`, max `427.0 us` / `5333.3 us` budget = `3.23%` CPU, `0` misses) |
-| Live PipeWire Hardware Demo | `./build/iae_demo --live --duration 1.2` | **Passed** (backend: `pipewire/pulse-simple`, `198` blocks, avg callback `234.0 us`, max `304.5 us`, `4.39%` CPU, `0` misses, `0` underruns) |
-| Asset Factory Generation | `./build/iae_asset_factory --output-dir assets --report reports/asset_library_report.json` | **183 / 183 sound packages generated and QA-passed** (`0` failed) |
+| Offline Synthetic Demo WAV | `./build/iae_demo --offline-wav reports/demo_mix.wav --duration 14.0` | **Passed** (`14.0 s`, peak `-0.85 dBFS`, RMS `-14.65 dBFS`, clipped: **NO**, avg callback `665.4 us`, max `1177.8 us` / `5333.3 us` budget = `12.48%` CPU, `0` misses) |
+| Live PipeWire Hardware Demo | `./build/iae_demo --live --duration 1.0` | **Passed** (backend: `pipewire/pulse-simple`, `161` blocks, avg callback `1033.1 us`, max `1288.8 us`, `19.37%` CPU, `0` misses, `0` underruns) |
+| Asset Factory (with FFTW3f 3.3.10) | `./build/iae_asset_factory --output-dir assets --report reports/asset_library_report.json` | **183 / 183 sound packages generated and QA-passed** (`0` failed) |
 | Independent Package Validator | `python3 tools/validation/validate_packages.py` | **183 / 183 packages verified** (SHA-256, WAV header, non-clipping peak, licenses, sidecars) |
 | Ironfield / IAF Interop Scan | `python3 tools/validation/scan_ironfield_interop.py` | **14 / 14 `ironfield` vehicles mapped**; **14 IAF packages scanned** with `14` audio-declaration tasks generated |
 
 ---
 
-## 2. Large-Scale Source Virtualization Benchmarks (`48 kHz`, `256` frames = `5333.3 us` budget)
+## 2. Adversarial Audit Bug Sweep & Fixes (12 Findings Resolved)
 
-Measured via `./build/iae_bench --output reports/virtualization_benchmark.json` (synthetic moving vehicles, multiple acoustic zones, 12 building occluders, periodic camera transitions, and concurrent transients):
+| ID | Severity | Finding | Fix & Verification |
+|---|---|---|---|
+| **IAE-AUD-01** | Critical | `allocate_vehicle_voice()` allocated `std::string` / copied `VehicleSoundProfile` vectors on the RT audio thread | Added zero-allocation `VehicleProfilePod` + pre-baked `RtProfileTable` resolved by `const char*` on RT thread |
+| **IAE-AUD-02** | Critical | Data races on `telemetry_`, `latest_subtitle()`, `scope_buf_`, and direct UI mutations of `mixer_`/`acoustics_`/`env_audio_` (including `limiter_.init()` mid-playback) | Added wait-free `AtomicSnapshot<T>` for telemetry/subtitles/scope + 5 RT-safe control events (`MixerBusControl`, `AccessibilityControl`, `SoundscapeChanged`, `ReverbZoneUpdated`, `ThunderTriggered`); verified **0 IAE races** under TSan (Test 19) |
+| **IAE-AUD-03** | High | `evaluate_spatial()` computed `doppler_pitch`, but `VehicleAudioVoice::render_sample()` did not modulate rendered pitch | Wired smoothed `doppler_pitch` into engine firing frequency, transmission whine, track cadence, and sample playback; verified approaching > receding frequency (Test 12) |
+| **IAE-AUD-04** | High | `LookaheadLimiter` checked only oldest/newest samples rather than full sliding lookahead window, risking premature release/pumping | Implemented full 128-sample sliding-window peak ring + anticipatory attack ramp + hard brickwall clamp (Test 18) |
+| **IAE-AUD-05** | High | Physical 32-slot vehicle voice pool did not evict distant vehicles when new nearby vehicles spawned | Implemented priority/distance voice stealing favoring distant/virtualized non-focused slots + distant-spawn virtualization gating (Test 13) |
+| **IAE-AUD-06** | High | `restore_state_json()` cleared `virtualizer_` without re-upserting restored vehicles and omitted occluders, active fires, and accessibility settings | Full round-trip serialization & restoration of vehicles (into both voice pool & virtualizer), building occluders, active fires, and accessibility settings (Test 15) |
+| **IAE-AUD-07** | High | NaN/Inf event vectors or DSP inputs could permanently poison `BiquadFilter` / `HadamardFdnReverb` state | Added `sanitize_vec3()` on all incoming `AudioEvent`s + self-healing `!std::isfinite()` guards in `BiquadFilter`, `HadamardFdnReverb`, and `DynamicsCompressor` (Test 14) |
+| **IAE-AUD-08** | Medium | Propagation delay could desync if caller `ev.sim_time_sec` epoch differed from engine clock | Scheduled acoustic propagation delay strictly relative to engine monotonic `sim_time_sec_` (`delay = dist / c`) |
+| **IAE-AUD-09** | Medium | `SourceVirtualizer::find_source()` / `upsert_source()` used O(N) linear scan at 10,000 sources | Added pre-allocated power-of-two open-addressing hash table (`kHashCap = 32768`) + free list for O(1) zero-alloc lookups |
+| **IAE-AUD-10** | Medium | `DoubleBufferedAudioStream` buffered entire WAV into RAM instead of chunked disk reads and lacked empty-page guard | Upgraded to genuine chunked `std::ifstream` page streaming (`kPageFrames = 4096`) + `valid_frames == 0` guard (Test 16) |
+| **IAE-AUD-11** | Medium | WAV parser lacked 64-bit chunk-size overflow checks & safe bounds; FDN early taps unscaled for non-48 kHz sample rates | Hardened `load_wav_file()` with `uint64_t` chunk arithmetic and channel/rate/size caps (Test 17); scaled FDN early taps by `sample_rate_ / 48000.0f` and `room_scale` |
+| **IAE-AUD-12** | Low | `FFTW3f` linked to `iae_asset_factory` was unused; `imgui.ini` accidentally tracked in git | Wired `fftwf_plan_dft_r2c_1d` into `audio_analyzer.cpp` (with radix-2 fallback) and ignored/untracked `imgui.ini` |
+
+---
+
+## 3. Large-Scale Source Virtualization Benchmarks (`48 kHz`, `256` frames = `5333.3 us` budget)
+
+Measured via `./build/iae_bench --output reports/virtualization_benchmark.json`:
 
 | Logical Sources | Avg Callback (µs) | P95 (µs) | Max (µs) | Single-Core CPU % | Deadline Misses | Full Voices | Inter Voices | Active Clusters | Inactive Virtual | Master Peak (lin) |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **100** | 737.1 | 968.3 | 1080.1 | 13.82% | 0 | 24 | 14 | 8 | 0 | 0.753 |
-| **1,000** | 740.9 | 812.8 | 839.1 | 13.89% | 0 | 24 | 14 | 8 | 0 | 0.776 |
-| **10,000** | 923.9 | 991.2 | 1033.4 | 17.32% | 0 | 24 | 14 | 8 | 5,811 | 0.776 |
-
-*(Note: Under full ASan+UBSan instrumentation, 10,000 logical sources averaged `3783.4 us` with `0` deadline misses and `0` sanitizer errors.)*
+| **100** | 824.4 | 896.9 | 989.9 | 15.46% | 0 | 24 | 14 | 8 | 0 | 0.753 |
+| **1,000** | 844.1 | 917.0 | 1123.9 | 15.83% | 0 | 24 | 14 | 8 | 0 | 0.777 |
+| **10,000** | 928.9 | 1004.7 | 1194.1 | 17.42% | 0 | 24 | 14 | 8 | 5,811 | 0.777 |
 
 ---
 
-## 3. Initial Sound Asset Library Coverage (Directive Section 31)
+## 4. Known Limitations & Planned Follow-Ups
 
-| Category | Target | Generated & Validated |
-|---|---:|---:|
-| Engine audio families | 12 | **13** (100% coverage of all 13 unique `ironfield` vehicle engine IDs) |
-| Transmission profiles | 6 | **6** |
-| Tracked locomotion profiles | 6 | **6** |
-| Wheeled locomotion profiles | 6 | **6** |
-| Mechanical articulation effects | 20 | **20** |
-| Gameplay discharge effects | 20 | **20** |
-| Impact effects | 30 | **30** |
-| Explosion effects | 15 | **15** |
-| Fire and damage effects | 20 | **20** |
-| Environmental soundscapes | 12 | **12** |
-| Weather effects | 15 | **15** |
-| Interface sounds | 20 | **20** |
-| **Total** | **182** | **183 (100% pass)** |
-
----
-
-## 4. Known Limitations & Planned Follow-Ups (Honest Engineering Disclosure)
-
-1. **Runtime Compressed Transcoding (`runtime/`):** Runtime directories currently publish validated 48 kHz PCM16 WAV files directly consumable by `iae::streaming`. Optional FFmpeg Opus/OGG transcoding + in-engine Opus decoder can be layered on top once runtime disk-footprint budgets require lossy compression.
-2. **Speech Synthesis:** Crew/radio dialogue currently uses original procedural formant-cadence synthesis + radio bandpass/squelch DSP + full subtitle & translation metadata so it remains 100% original and dependency-free. Plugging in locally-hosted open-licensed neural TTS voice packs (e.g., Piper/Kokoro voices) into `assets/voices/` is supported by the `AudioClip` & `DialogueSystem` architecture as an offline asset production upgrade.
-3. **Simulation Engine Coupling:** Per Directive Section 4, `../ironfield` was intentionally left unmodified. Integrating `libiae_core` directly into `ironfield`'s main simulation loop (feeding the 20 versioned events from `INTEGRATION_CONTRACT.md`) is ready for Phase 8 coordination.
-4. **Offline CUDA Batch Analysis:** Real-time audio stays strictly on CPU (`17.3%` single-core at 10,000 sources), where PCIe sync latency would hurt rather than help. Optional CUDA offline batch spectral/neural inference remains deferred until offline neural audio generation models are deployed.
+1. **Runtime Compressed Transcoding (`runtime/`):** Runtime directories currently publish validated 48 kHz PCM16 WAV files directly consumable by `iae::streaming`. Optional FFmpeg Opus/OGG transcoding + in-engine Opus decoder can be layered on top once runtime disk budgets require lossy compression.
+2. **Speech Synthesis:** Crew/radio dialogue uses original procedural formant-cadence synthesis + radio bandpass/squelch DSP + full subtitle & translation metadata so it remains 100% original and dependency-free. Local open-licensed neural TTS voice packs remain an offline upgrade option.
+3. **Simulation Engine Coupling:** Per Directive Section 4, `../ironfield` was intentionally left unmodified and is ready for coordinated Phase 8 integration via `INTEGRATION_CONTRACT.md`.

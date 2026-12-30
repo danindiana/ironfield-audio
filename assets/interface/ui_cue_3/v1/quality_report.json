@@ -12,7 +12,7 @@
       "relative_path": "samples/ui_cue_3.wav",
       "rms_dbfs": -16.03907012939453,
       "role": "interface",
-      "spectral_centroid_hz": 1029.408447265625,
+      "spectral_centroid_hz": 1029.355224609375,
       "transient_crest_db": 14.239069938659668
     }
   ],

@@ -12,7 +12,7 @@
       "relative_path": "samples/discharge_profile_10.wav",
       "rms_dbfs": -21.250574111938477,
       "role": "discharge",
-      "spectral_centroid_hz": 1521.547119140625,
+      "spectral_centroid_hz": 1521.5399169921875,
       "transient_crest_db": 19.450572967529297
     }
   ],

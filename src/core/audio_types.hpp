@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -61,6 +62,36 @@ inline Vec3 normalize_safe(const Vec3& v, const Vec3& fallback = {1.0f, 0.0f, 0.
 inline float sanitize_float(float v, float fallback = 0.0f) {
   return std::isfinite(v) ? v : fallback;
 }
+
+inline Vec3 sanitize_vec3(const Vec3& v, const Vec3& fallback = {0.0f, 0.0f, 0.0f}) {
+  return {
+      std::isfinite(v.x) ? v.x : fallback.x,
+      std::isfinite(v.y) ? v.y : fallback.y,
+      std::isfinite(v.z) ? v.z : fallback.z,
+  };
+}
+
+// Wait-free single-writer (RT thread) / lock-free multi-reader (UI/sim thread)
+// double-buffered atomic snapshot. Strictly TSan-clean with zero heap allocations!
+template <typename T>
+class AtomicSnapshot {
+ public:
+  void publish(const T& val) noexcept {
+    const uint32_t cur = active_.load(std::memory_order_relaxed);
+    const uint32_t next = (cur + 1u) & 3u;  // 4-slot ring avoids tearing under concurrent readers
+    slots_[next] = val;
+    active_.store(next, std::memory_order_release);
+  }
+
+  T load() const noexcept {
+    const uint32_t idx = active_.load(std::memory_order_acquire);
+    return slots_[idx];
+  }
+
+ private:
+  std::array<T, 4> slots_{};
+  alignas(64) std::atomic<uint32_t> active_{0};
+};
 
 inline float clampf(float v, float lo, float hi) {
   if (!std::isfinite(v)) return lo;

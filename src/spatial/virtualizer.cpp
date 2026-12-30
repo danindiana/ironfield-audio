@@ -8,69 +8,123 @@ namespace iae::spatial {
 SourceVirtualizer::SourceVirtualizer(size_t max_logical_sources) {
   sources_.reserve(max_logical_sources);
   scratch_candidates_.reserve(max_logical_sources);
+  hash_table_.assign(kHashCap, HashSlot{});
+  free_list_.reserve(max_logical_sources);
 }
 
 void SourceVirtualizer::clear() noexcept {
   sources_.clear();
   scratch_candidates_.clear();
+  free_list_.clear();
+  for (auto& h : hash_table_) h = HashSlot{};
   for (auto& c : clusters_) c = DistantClusterSector{};
   stats_ = VirtualizerStats{};
 }
 
+int32_t SourceVirtualizer::hash_find(uint32_t entity_id) const noexcept {
+  size_t pos = hash_entity(entity_id) & kHashMask;
+  for (size_t step = 0; step < kHashCap; ++step) {
+    const auto& s = hash_table_[pos];
+    if (s.index == -1) return -1;
+    if (s.index >= 0 && s.key == entity_id) return s.index;
+    pos = (pos + 1) & kHashMask;
+  }
+  return -1;
+}
+
+void SourceVirtualizer::hash_insert(uint32_t entity_id, int32_t slot_index) noexcept {
+  size_t pos = hash_entity(entity_id) & kHashMask;
+  int64_t first_tomb = -1;
+  for (size_t step = 0; step < kHashCap; ++step) {
+    auto& s = hash_table_[pos];
+    if (s.index == -1) {
+      auto& dst = (first_tomb >= 0) ? hash_table_[static_cast<size_t>(first_tomb)] : s;
+      dst.key = entity_id;
+      dst.index = slot_index;
+      return;
+    }
+    if (s.index == -2 && first_tomb < 0) {
+      first_tomb = static_cast<int64_t>(pos);
+    } else if (s.index >= 0 && s.key == entity_id) {
+      s.index = slot_index;
+      return;
+    }
+    pos = (pos + 1) & kHashMask;
+  }
+}
+
+void SourceVirtualizer::hash_erase(uint32_t entity_id) noexcept {
+  size_t pos = hash_entity(entity_id) & kHashMask;
+  for (size_t step = 0; step < kHashCap; ++step) {
+    auto& s = hash_table_[pos];
+    if (s.index == -1) return;
+    if (s.index >= 0 && s.key == entity_id) {
+      s.index = -2;  // Tombstone
+      return;
+    }
+    pos = (pos + 1) & kHashMask;
+  }
+}
+
 int32_t SourceVirtualizer::upsert_source(const VirtualSourceState& src) noexcept {
-  for (size_t i = 0; i < sources_.size(); ++i) {
-    if (sources_[i].active && sources_[i].entity_id == src.entity_id &&
-        sources_[i].category == src.category) {
-      // Preserve hysteresis, fade, and tier state while updating spatial/sim state
-      const auto prev_tier = sources_[i].tier;
-      const float prev_fade = sources_[i].fade_gain_01;
-      const float prev_dwell = sources_[i].tier_dwell_sec;
-      const int16_t prev_slot = sources_[i].assigned_voice_slot;
-      sources_[i] = src;
-      sources_[i].active = true;
-      sources_[i].tier = prev_tier;
-      sources_[i].fade_gain_01 = prev_fade;
-      sources_[i].tier_dwell_sec = prev_dwell;
-      sources_[i].assigned_voice_slot = prev_slot;
-      return static_cast<int32_t>(i);
-    }
+  const int32_t existing = hash_find(src.entity_id);
+  if (existing >= 0 && static_cast<size_t>(existing) < sources_.size() &&
+      sources_[static_cast<size_t>(existing)].active) {
+    auto& dst = sources_[static_cast<size_t>(existing)];
+    const auto prev_tier = dst.tier;
+    const float prev_fade = dst.fade_gain_01;
+    const float prev_dwell = dst.tier_dwell_sec;
+    const int16_t prev_slot = dst.assigned_voice_slot;
+    dst = src;
+    dst.active = true;
+    dst.tier = prev_tier;
+    dst.fade_gain_01 = prev_fade;
+    dst.tier_dwell_sec = prev_dwell;
+    dst.assigned_voice_slot = prev_slot;
+    return existing;
   }
-  // Reuse inactive slot if available
-  for (size_t i = 0; i < sources_.size(); ++i) {
-    if (!sources_[i].active) {
-      sources_[i] = src;
-      sources_[i].active = true;
-      sources_[i].tier = VirtualizationTier::InactiveVirtual;
-      sources_[i].fade_gain_01 = 0.0f;
-      sources_[i].tier_dwell_sec = 0.0f;
-      sources_[i].assigned_voice_slot = -1;
-      return static_cast<int32_t>(i);
-    }
+
+  int32_t idx = -1;
+  if (!free_list_.empty()) {
+    idx = static_cast<int32_t>(free_list_.back());
+    free_list_.pop_back();
+    sources_[static_cast<size_t>(idx)] = src;
+  } else {
+    if (sources_.size() >= sources_.capacity()) return -1;
+    idx = static_cast<int32_t>(sources_.size());
+    sources_.push_back(src);
   }
-  if (sources_.size() >= sources_.capacity()) {
-    return -1;
-  }
-  sources_.push_back(src);
-  sources_.back().active = true;
-  sources_.back().tier = VirtualizationTier::InactiveVirtual;
-  sources_.back().fade_gain_01 = 0.0f;
-  return static_cast<int32_t>(sources_.size() - 1);
+  auto& dst = sources_[static_cast<size_t>(idx)];
+  dst.active = true;
+  dst.tier = VirtualizationTier::InactiveVirtual;
+  dst.fade_gain_01 = 0.0f;
+  dst.tier_dwell_sec = 0.0f;
+  dst.assigned_voice_slot = -1;
+  hash_insert(src.entity_id, idx);
+  return idx;
 }
 
 void SourceVirtualizer::remove_source(uint32_t entity_id) noexcept {
-  for (auto& s : sources_) {
-    if (s.active && s.entity_id == entity_id) {
-      s.active = false;
-      s.tier = VirtualizationTier::InactiveVirtual;
-      s.fade_gain_01 = 0.0f;
-      s.assigned_voice_slot = -1;
+  const int32_t idx = hash_find(entity_id);
+  if (idx < 0 || static_cast<size_t>(idx) >= sources_.size()) return;
+  auto& s = sources_[static_cast<size_t>(idx)];
+  if (s.active) {
+    s.active = false;
+    s.tier = VirtualizationTier::InactiveVirtual;
+    s.fade_gain_01 = 0.0f;
+    s.assigned_voice_slot = -1;
+    hash_erase(entity_id);
+    if (free_list_.size() < free_list_.capacity()) {
+      free_list_.push_back(static_cast<uint32_t>(idx));
     }
   }
 }
 
 VirtualSourceState* SourceVirtualizer::find_source(uint32_t entity_id) noexcept {
-  for (auto& s : sources_) {
-    if (s.active && s.entity_id == entity_id) return &s;
+  const int32_t idx = hash_find(entity_id);
+  if (idx >= 0 && static_cast<size_t>(idx) < sources_.size() &&
+      sources_[static_cast<size_t>(idx)].active) {
+    return &sources_[static_cast<size_t>(idx)];
   }
   return nullptr;
 }
@@ -240,7 +294,8 @@ void SourceVirtualizer::update(const ListenerState& listener, float dt_sec) noex
 uint64_t SourceVirtualizer::estimated_memory_bytes() const noexcept {
   return static_cast<uint64_t>(sources_.capacity() * sizeof(VirtualSourceState) +
                                scratch_candidates_.capacity() * sizeof(CandidateRef) +
-                               sizeof(*this));
+                               hash_table_.capacity() * sizeof(HashSlot) +
+                               free_list_.capacity() * sizeof(uint32_t) + sizeof(*this));
 }
 
 }  // namespace iae::spatial
