@@ -38,7 +38,7 @@ class AudioDevice {
   void close();
 
   bool is_open() const noexcept { return open_.load(std::memory_order_acquire); }
-  bool is_realtime_hardware() const noexcept { return hw_active_; }
+  bool is_realtime_hardware() const noexcept { return hw_active_.load(std::memory_order_acquire); }
   DeviceBackend active_backend() const noexcept { return active_backend_; }
   const std::string& active_driver_name() const noexcept { return driver_name_; }
   uint32_t sample_rate() const noexcept { return sample_rate_; }
@@ -52,7 +52,7 @@ class AudioDevice {
 
   std::atomic<bool> open_{false};
   std::atomic<bool> stop_flag_{false};
-  bool hw_active_ = false;
+  std::atomic<bool> hw_active_{false};
   DeviceBackend active_backend_ = DeviceBackend::Offline;
   std::string driver_name_ = "offline";
   uint32_t sample_rate_ = 48000;

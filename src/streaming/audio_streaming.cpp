@@ -87,12 +87,25 @@ uint64_t AudioResourceCache::total_memory_bytes() const {
 
 bool DoubleBufferedAudioStream::open(const std::string& wav_path, bool loop) {
   close();
-  file_.open(wav_path, std::ios::binary);
+  file_.open(wav_path, std::ios::binary | std::ios::ate);
   if (!file_.is_open()) return false;
+  const std::streamoff raw_sz = file_.tellg();
+  if (raw_sz < 44) {
+    close();
+    return false;
+  }
+  const uint64_t file_size = static_cast<uint64_t>(raw_sz);
+  file_.seekg(0, std::ios::beg);
 
   uint8_t hdr[12]{};
-  if (!file_.read(reinterpret_cast<char*>(hdr), 12)) return false;
-  if (std::memcmp(hdr, "RIFF", 4) != 0 || std::memcmp(hdr + 8, "WAVE", 4) != 0) return false;
+  if (!file_.read(reinterpret_cast<char*>(hdr), 12)) {
+    close();
+    return false;
+  }
+  if (std::memcmp(hdr, "RIFF", 4) != 0 || std::memcmp(hdr + 8, "WAVE", 4) != 0) {
+    close();
+    return false;
+  }
 
   auto rd16 = [](const uint8_t* p) -> uint16_t {
     return static_cast<uint16_t>(p[0]) | (static_cast<uint16_t>(p[1]) << 8);
@@ -103,38 +116,53 @@ bool DoubleBufferedAudioStream::open(const std::string& wav_path, bool loop) {
   };
 
   bool got_fmt = false, got_data = false;
-  uint32_t data_bytes = 0;
-  while (file_.good()) {
+  uint64_t data_bytes = 0;
+  uint64_t pos = 12;
+  while (pos + 8 <= file_size && file_.good()) {
     uint8_t chdr[8]{};
     if (!file_.read(reinterpret_cast<char*>(chdr), 8)) break;
-    const uint32_t csz = rd32(chdr + 4);
+    pos += 8;
+    const uint64_t csz = rd32(chdr + 4);
+    if (csz > file_size - pos) {
+      if (std::memcmp(chdr, "data", 4) == 0) {
+        data_offset_bytes_ = pos;
+        data_bytes = file_size - pos;
+        got_data = true;
+      }
+      break;
+    }
     if (std::memcmp(chdr, "fmt ", 4) == 0 && csz >= 16) {
       uint8_t fbuf[16]{};
       if (!file_.read(reinterpret_cast<char*>(fbuf), 16)) break;
       audio_format_ = rd16(fbuf);
       channels_ = rd16(fbuf + 2);
+      sample_rate_ = rd32(fbuf + 4);
       bits_per_sample_ = rd16(fbuf + 14);
-      if (csz > 16) file_.seekg(static_cast<std::streamoff>(csz - 16), std::ios::cur);
       got_fmt = true;
     } else if (std::memcmp(chdr, "data", 4) == 0) {
-      data_offset_bytes_ = static_cast<uint64_t>(file_.tellg());
+      data_offset_bytes_ = pos;
       data_bytes = csz;
       got_data = true;
       break;
-    } else {
-      file_.seekg(static_cast<std::streamoff>(csz + (csz & 1u)), std::ios::cur);
     }
+    const uint64_t padded = csz + (csz & 1ull);
+    if (padded > file_size - pos) break;
+    pos += padded;
+    file_.seekg(static_cast<std::streamoff>(pos), std::ios::beg);
   }
 
   const bool supported = (audio_format_ == 1 && bits_per_sample_ == 16) ||
                          (audio_format_ == 3 && bits_per_sample_ == 32);
-  if (!got_fmt || !got_data || !supported || channels_ == 0 || channels_ > 8) {
+  if (!got_fmt || !got_data || !supported || channels_ == 0 || channels_ > 8 ||
+      sample_rate_ < 8000 || sample_rate_ > 192000) {
     close();
     return false;
   }
 
   const uint32_t frame_bytes = static_cast<uint32_t>(channels_) * (bits_per_sample_ / 8u);
-  total_frames_ = data_bytes / std::max(1u, frame_bytes);
+  const uint64_t safe_data_bytes = std::min(data_bytes, file_size - data_offset_bytes_);
+  total_frames_ = static_cast<uint32_t>(
+      std::min<uint64_t>(safe_data_bytes / std::max(1u, frame_bytes), 0x7FFFFFFFull));
   if (total_frames_ == 0) {
     close();
     return false;

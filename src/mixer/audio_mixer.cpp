@@ -127,13 +127,16 @@ void AudioMixer::add_to_bus(BusId id, const float* left, const float* right, uin
                             float reverb_send_override) noexcept {
   const size_t idx = static_cast<size_t>(id);
   const uint32_t n = std::min(frames, kMaxBlockFrames);
-  const bool parent_muted =
-      (id == BusId::VehicleEngines || id == BusId::VehicleLocomotion || id == BusId::VehicleMechanical) &&
-      bus_cfg_[static_cast<size_t>(BusId::Vehicles)].muted;
-  const bool muted = bus_cfg_[idx].muted || parent_muted || bus_cfg_[static_cast<size_t>(BusId::Master)].muted;
+  const bool is_veh_child =
+      (id == BusId::VehicleEngines || id == BusId::VehicleLocomotion || id == BusId::VehicleMechanical);
+  const bool parent_muted = is_veh_child && bus_cfg_[static_cast<size_t>(BusId::Vehicles)].muted;
+  const bool muted =
+      bus_cfg_[idx].muted || parent_muted || bus_cfg_[static_cast<size_t>(BusId::Master)].muted;
+  const float parent_gain =
+      is_veh_child ? bus_cfg_[static_cast<size_t>(BusId::Vehicles)].gain_linear : 1.0f;
   const float base_rsend = (reverb_send_override >= 0.0f) ? clampf(reverb_send_override, 0.0f, 1.0f)
                                                           : bus_cfg_[idx].reverb_send;
-  const float rsend = muted ? 0.0f : (base_rsend * bus_cfg_[idx].gain_linear);
+  const float rsend = muted ? 0.0f : (base_rsend * bus_cfg_[idx].gain_linear * parent_gain);
   for (uint32_t f = 0; f < n; ++f) {
     const float l = sanitize_float(left[f], 0.0f);
     const float r = sanitize_float(right[f], 0.0f);
@@ -154,14 +157,17 @@ void AudioMixer::add_sample_to_bus(BusId id, uint32_t frame_idx, float l, float 
   r = sanitize_float(r, 0.0f);
   bus_l_[idx][frame_idx] += l;
   bus_r_[idx][frame_idx] += r;
-  const bool parent_muted =
-      (id == BusId::VehicleEngines || id == BusId::VehicleLocomotion || id == BusId::VehicleMechanical) &&
-      bus_cfg_[static_cast<size_t>(BusId::Vehicles)].muted;
-  const bool muted = bus_cfg_[idx].muted || parent_muted || bus_cfg_[static_cast<size_t>(BusId::Master)].muted;
+  const bool is_veh_child =
+      (id == BusId::VehicleEngines || id == BusId::VehicleLocomotion || id == BusId::VehicleMechanical);
+  const bool parent_muted = is_veh_child && bus_cfg_[static_cast<size_t>(BusId::Vehicles)].muted;
+  const bool muted =
+      bus_cfg_[idx].muted || parent_muted || bus_cfg_[static_cast<size_t>(BusId::Master)].muted;
   if (muted) return;
+  const float parent_gain =
+      is_veh_child ? bus_cfg_[static_cast<size_t>(BusId::Vehicles)].gain_linear : 1.0f;
   const float base_rsend = (reverb_send_override >= 0.0f) ? clampf(reverb_send_override, 0.0f, 1.0f)
                                                           : bus_cfg_[idx].reverb_send;
-  const float rsend = base_rsend * bus_cfg_[idx].gain_linear;
+  const float rsend = base_rsend * bus_cfg_[idx].gain_linear * parent_gain;
   if (rsend > 1e-4f) {
     reverb_in_l_[frame_idx] += l * rsend;
     reverb_in_r_[frame_idx] += r * rsend;

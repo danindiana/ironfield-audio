@@ -34,9 +34,13 @@ void DialogueSystem::populate_fictional_subtitle(const DialogueRequest& req,
   out.radio_filtered = req.radio_filtered;
   out.start_sim_time = req.sim_time_sec;
   out.duration_sec = 1.65f;
+  char safe_speaker[sizeof(req.speaker_id)]{};
+  char safe_cue[sizeof(req.cue_id)]{};
+  std::memcpy(safe_speaker, req.speaker_id, sizeof(safe_speaker) - 1);
+  std::memcpy(safe_cue, req.cue_id, sizeof(safe_cue) - 1);
   copy_fixed_str(out.speaker_id, sizeof(out.speaker_id),
-                 req.speaker_id[0] ? req.speaker_id : "Crew-1");
-  copy_fixed_str(out.cue_id, sizeof(out.cue_id), req.cue_id[0] ? req.cue_id : "ack_move");
+                 safe_speaker[0] ? safe_speaker : "Crew-1");
+  copy_fixed_str(out.cue_id, sizeof(out.cue_id), safe_cue[0] ? safe_cue : "ack_move");
 
   const char* lang = "en-vanguard";
   if (req.language == FactionLanguage::IronblocFictional) lang = "ib-fictional";
@@ -45,7 +49,7 @@ void DialogueSystem::populate_fictional_subtitle(const DialogueRequest& req,
   copy_fixed_str(out.language, sizeof(out.language), lang);
 
   // Original fictional crew callouts & translations
-  if (std::strstr(req.cue_id, "engine_warn") || std::strstr(req.cue_id, "mech_warn")) {
+  if (std::strstr(safe_cue, "engine_warn") || std::strstr(safe_cue, "mech_warn")) {
     copy_fixed_str(out.translation_en, sizeof(out.translation_en),
                    "Warning: drivetrain pressure dropping, check powerplant.");
     if (req.language == FactionLanguage::IronblocFictional) {
@@ -55,11 +59,11 @@ void DialogueSystem::populate_fictional_subtitle(const DialogueRequest& req,
     } else {
       copy_fixed_str(out.text, sizeof(out.text), out.translation_en);
     }
-  } else if (std::strstr(req.cue_id, "fire") || std::strstr(req.cue_id, "damage")) {
+  } else if (std::strstr(safe_cue, "fire") || std::strstr(safe_cue, "damage")) {
     copy_fixed_str(out.translation_en, sizeof(out.translation_en),
                    "Hull compartment heat alert! Engaging suppression.");
     copy_fixed_str(out.text, sizeof(out.text), out.translation_en);
-  } else if (std::strstr(req.cue_id, "turret") || std::strstr(req.cue_id, "track")) {
+  } else if (std::strstr(safe_cue, "turret") || std::strstr(safe_cue, "track")) {
     copy_fixed_str(out.translation_en, sizeof(out.translation_en),
                    "Turret traverse locked onto sector bearing.");
     copy_fixed_str(out.text, sizeof(out.text), out.translation_en);

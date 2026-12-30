@@ -88,6 +88,7 @@ class DoubleBufferedAudioStream {
   float read_next_mono_rt() noexcept;
 
   bool is_open() const noexcept { return open_.load(std::memory_order_acquire); }
+  uint32_t sample_rate() const noexcept { return sample_rate_; }
   uint64_t underruns() const noexcept { return underruns_.load(std::memory_order_relaxed); }
 
  private:
@@ -103,6 +104,7 @@ class DoubleBufferedAudioStream {
   bool loop_ = true;
   std::ifstream file_;
   uint64_t data_offset_bytes_ = 0;
+  uint32_t sample_rate_ = 48000;
   uint32_t total_frames_ = 0;
   uint16_t audio_format_ = 1;
   uint16_t channels_ = 1;

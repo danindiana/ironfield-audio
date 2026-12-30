@@ -104,6 +104,9 @@ bool AudioDevice::try_open_pulse_dlopen(const DeviceConfig& cfg, std::string* er
   pulse_dl_ = dl;
   pulse_handle_ = handle;
   stop_flag_.store(false, std::memory_order_release);
+  hw_active_.store(true, std::memory_order_release);
+  active_backend_ = DeviceBackend::PulsePipeWire;
+  driver_name_ = "pipewire/pulse-simple";
 
   pulse_thread_ = std::thread([this, fn_write, blk]() {
     std::array<float, kMaxBlockFrames * 2> buf{};
@@ -113,30 +116,33 @@ bool AudioDevice::try_open_pulse_dlopen(const DeviceConfig& cfg, std::string* er
       int werr = 0;
       if (fn_write(pulse_handle_, buf.data(), bytes, &werr) < 0) {
         underruns_.fetch_add(1, std::memory_order_relaxed);
+        hw_active_.store(false, std::memory_order_release);
         break;
       }
     }
   });
-
-  hw_active_ = true;
-  active_backend_ = DeviceBackend::PulsePipeWire;
-  driver_name_ = "pipewire/pulse-simple";
   return true;
 }
 
 bool AudioDevice::try_open_sdl3(const DeviceConfig& cfg, std::string* err) {
 #ifdef IAE_HAS_SDL3_AUDIO
+  bool newly_inited = false;
   if (!SDL_WasInit(SDL_INIT_AUDIO)) {
     if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
       if (err) *err = std::string("SDL_InitSubSystem(AUDIO) failed: ") + SDL_GetError();
       return false;
     }
-    sdl_audio_init_ = true;
+    newly_inited = true;
   }
+
+  auto cleanup_sdl_init = [&]() {
+    if (newly_inited) SDL_QuitSubSystem(SDL_INIT_AUDIO);
+  };
 
   const char* drv = SDL_GetCurrentAudioDriver();
   if (cfg.backend == DeviceBackend::AutoLinux &&
       (!drv || std::strcmp(drv, "dummy") == 0 || std::strcmp(drv, "disk") == 0)) {
+    cleanup_sdl_init();
     if (err) *err = "SDL3 audio compiled without native Linux hardware driver (dummy only)";
     return false;
   }
@@ -154,6 +160,7 @@ bool AudioDevice::try_open_sdl3(const DeviceConfig& cfg, std::string* err) {
       SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, sdl_audio_stream_cb, ctx);
   if (!stream) {
     delete ctx;
+    cleanup_sdl_init();
     if (err) *err = std::string("SDL_OpenAudioDeviceStream failed: ") + SDL_GetError();
     return false;
   }
@@ -164,12 +171,14 @@ bool AudioDevice::try_open_sdl3(const DeviceConfig& cfg, std::string* err) {
   if (!SDL_ResumeAudioStreamDevice(stream)) {
     SDL_DestroyAudioStream(stream);
     delete ctx;
+    cleanup_sdl_init();
     if (err) *err = std::string("SDL_ResumeAudioStreamDevice failed: ") + SDL_GetError();
     return false;
   }
 
   sdl_stream_ = stream;
-  hw_active_ = true;
+  sdl_audio_init_ = newly_inited;
+  hw_active_.store(true, std::memory_order_release);
   active_backend_ = DeviceBackend::SDL3;
   driver_name_ = std::string("sdl3:") + (drv ? drv : "unknown");
   return true;
@@ -226,6 +235,9 @@ bool AudioDevice::try_open_alsa_dlopen(const DeviceConfig& cfg, std::string* err
   alsa_dl_ = dl;
   alsa_pcm_ = pcm;
   stop_flag_.store(false, std::memory_order_release);
+  hw_active_.store(true, std::memory_order_release);
+  active_backend_ = DeviceBackend::AlsaDirect;
+  driver_name_ = "alsa:default";
   const uint32_t blk = std::min(cfg.block_frames, kMaxBlockFrames);
 
   alsa_thread_ = std::thread([this, fn_writei, fn_prepare, blk]() {
@@ -235,14 +247,13 @@ bool AudioDevice::try_open_alsa_dlopen(const DeviceConfig& cfg, std::string* err
       const long written = fn_writei(alsa_pcm_, buf.data(), blk);
       if (written < 0) {
         underruns_.fetch_add(1, std::memory_order_relaxed);
-        fn_prepare(alsa_pcm_);
+        if (fn_prepare(alsa_pcm_) < 0) {
+          hw_active_.store(false, std::memory_order_release);
+          break;
+        }
       }
     }
   });
-
-  hw_active_ = true;
-  active_backend_ = DeviceBackend::AlsaDirect;
-  driver_name_ = "alsa:default";
   return true;
 }
 

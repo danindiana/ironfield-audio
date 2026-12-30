@@ -698,3 +698,156 @@ TEST_CASE("19. Concurrent RT render & UI/sim control stress test (TSan race veri
   rt_thread.join();
   REQUIRE(eng.telemetry().total_blocks_rendered >= 16);
 }
+
+TEST_CASE("20. Distant virtualized vehicle automatically promotes to physical voice on approach", "[audit-r2][virtualizer]") {
+  iae::AudioEngine eng;
+  iae::EngineConfig cfg{};
+  cfg.backend = iae::core::DeviceBackend::Offline;
+  REQUIRE(eng.initialize(cfg));
+  eng.mixer().set_bus_mute(iae::BusId::Environment, true);
+  eng.mixer().set_bus_mute(iae::BusId::Weather, true);
+
+  // Spawn 550 m away (beyond intermediate_dist_m=260m -> consumes ZERO physical vehicle slot!)
+  iae::AudioEvent sp{};
+  sp.sequence_id = 1; sp.type = iae::AudioEventType::EntitySpawned;
+  sp.entity_id = 777; sp.position = {550.0f, 0.0f, 0.0f}; sp.flags = 1;
+  iae::set_event_profile(sp, "heavy_tracked_v12");
+  eng.push_event(sp);
+
+  auto far_audio = render_seconds(eng, 0.15);
+  REQUIRE(eng.serialize_state_json()["vehicles"].empty());  // Zero physical slot consumed!
+  REQUIRE(eng.telemetry().logical_sources == 1);
+  REQUIRE(compute_rms(far_audio) < 1e-4f);
+
+  // Vehicle approaches to 8 m -> MUST auto-promote to physical slot & render audible engine!
+  iae::AudioEvent mv{};
+  mv.sequence_id = 2; mv.type = iae::AudioEventType::VehicleMotionUpdated;
+  mv.entity_id = 777; mv.position = {8.0f, 0.0f, 0.0f}; mv.f0 = 6.0f; mv.f1 = 6.0f; mv.f2 = 6.0f;
+  eng.push_event(mv);
+
+  auto near_audio = render_seconds(eng, 0.25);
+  REQUIRE(eng.serialize_state_json()["vehicles"].size() == 1);
+  REQUIRE(eng.serialize_state_json()["vehicles"][0]["profile_id"] == "heavy_tracked_v12");
+  REQUIRE(compute_rms(near_audio) > 0.02f);
+}
+
+TEST_CASE("21. Virtualizer compacts tombstones over 20k spawn/despawn cycles & separates categories per entity", "[audit-r2][hash]") {
+  iae::spatial::SourceVirtualizer virt(2048);
+
+  // Same entity_id with two distinct categories must NOT collide
+  iae::spatial::VirtualSourceState veh{};
+  veh.entity_id = 42; veh.category = iae::spatial::SourceCategory::Vehicle;
+  veh.position = {10.0f, 0.0f, 0.0f};
+  iae::spatial::VirtualSourceState fire{};
+  fire.entity_id = 42; fire.category = iae::spatial::SourceCategory::FireDamage;
+  fire.position = {10.0f, 1.5f, 0.0f};
+  REQUIRE(virt.upsert_source(veh) >= 0);
+  REQUIRE(virt.upsert_source(fire) >= 0);
+  REQUIRE(virt.find_source(42, iae::spatial::SourceCategory::Vehicle) != nullptr);
+  REQUIRE(virt.find_source(42, iae::spatial::SourceCategory::FireDamage) != nullptr);
+
+  // Churn 20,000 unique entity spawns & removals -> tombstones MUST compact automatically!
+  for (uint32_t id = 1000; id < 21000; ++id) {
+    iae::spatial::VirtualSourceState s{};
+    s.entity_id = id;
+    s.category = iae::spatial::SourceCategory::Vehicle;
+    s.position = {50.0f, 0.0f, 0.0f};
+    REQUIRE(virt.upsert_source(s) >= 0);
+    virt.remove_source(id, iae::spatial::SourceCategory::Vehicle);
+  }
+  REQUIRE(virt.tombstone_count() <= 8192);
+  // Original entity 42 sources must still be intact and findable after compaction!
+  REQUIRE(virt.find_source(42, iae::spatial::SourceCategory::Vehicle) != nullptr);
+  REQUIRE(virt.find_source(42, iae::spatial::SourceCategory::FireDamage) != nullptr);
+}
+
+TEST_CASE("22. DoubleBufferedAudioStream rejects truncated and overflow-chunk WAVs safely", "[audit-r2][stream]") {
+  const std::string bad_path = "/tmp/iae_stream_bad.wav";
+  {
+    std::ofstream f(bad_path, std::ios::binary | std::ios::trunc);
+    const uint8_t payload[52] = {
+        'R','I','F','F', 44,0,0,0, 'W','A','V','E',
+        'f','m','t',' ', 16,0,0,0,
+        1,0, 1,0, 0x80,0xBB,0,0, 0x00,0x77,1,0, 2,0, 16,0,
+        'd','a','t','a', 0xFF,0xFF,0xFF,0x7F,  // Claims 2 GiB data in a 52-byte file!
+        0,0,0,0, 0,0,0,0
+    };
+    f.write(reinterpret_cast<const char*>(payload), sizeof(payload));
+  }
+  iae::streaming::DoubleBufferedAudioStream stream;
+  // Either opens safely clamped to actual 4 frames (8 bytes) OR rejects cleanly — never loops/crashes!
+  if (stream.open(bad_path, false)) {
+    REQUIRE(stream.sample_rate() == 48000);
+    for (int i = 0; i < 16; ++i) {
+      REQUIRE(std::isfinite(stream.read_next_mono_rt()));
+    }
+    stream.close();
+  }
+  std::filesystem::remove(bad_path);
+}
+
+TEST_CASE("23. Parent Vehicles bus gain=0 silences both dry vehicle output and reverb tail", "[audit-r2][mixer]") {
+  iae::mixer::AudioMixer mix;
+  mix.init(48000.0f);
+  mix.set_bus_gain(iae::BusId::Vehicles, 0.0f);
+
+  std::array<float, 256> tone{};
+  tone.fill(0.8f);
+  std::array<float, 512> out{};
+  float max_abs = 0.0f;
+  for (int b = 0; b < 6; ++b) {
+    mix.begin_block(256);
+    mix.add_to_bus(iae::BusId::VehicleEngines, tone.data(), tone.data(), 256);
+    mix.finalize_block(out.data(), 256);
+    for (float s : out) max_abs = std::max(max_abs, std::fabs(s));
+  }
+  REQUIRE(max_abs < 1e-6f);
+}
+
+TEST_CASE("24. Unterminated fixed strings, negative UI cues, and Save/Load custom zones + listener up", "[audit-r2][hardening]") {
+  iae::AudioEngine eng;
+  iae::EngineConfig cfg{};
+  cfg.backend = iae::core::DeviceBackend::Offline;
+  REQUIRE(eng.initialize(cfg));
+
+  // Unterminated profile_id & tag_id + negative UI cue index
+  iae::AudioEvent ev{};
+  ev.sequence_id = 1;
+  ev.type = iae::AudioEventType::DialogueRequested;
+  ev.entity_id = 1;
+  ev.i0 = 2;
+  ev.flags = 3;
+  std::memset(ev.profile_id, 'A', sizeof(ev.profile_id));  // Intentionally NO NUL terminator!
+  std::memset(ev.tag_id, 'B', sizeof(ev.tag_id));          // Intentionally NO NUL terminator!
+  const auto j_ev = iae::audio_event_to_json(ev);
+  REQUIRE(j_ev["profile_id"].get<std::string>().size() == sizeof(ev.profile_id));
+  eng.push_event(ev);
+
+  iae::AudioEvent ui{};
+  ui.sequence_id = 2; ui.type = iae::AudioEventType::InterfaceCue;
+  ui.i0 = -7; ui.f0 = 0.8f;
+  eng.push_event(ui);
+
+  // Custom acoustic zone + tilted listener.up
+  iae::acoustics::AcousticZone bunker{};
+  bunker.zone_id = 5; bunker.center = {0.0f, 0.0f, 0.0f}; bunker.radius_m = 40.0f;
+  bunker.reverb_t60_sec = 2.4f; bunker.is_interior = true; bunker.active = true;
+  eng.post_reverb_zone(bunker);
+
+  iae::AudioEvent lv{};
+  lv.sequence_id = 3; lv.type = iae::AudioEventType::ListenerChanged;
+  lv.position = {0.0f, 2.0f, 0.0f}; lv.forward = {1.0f, 0.0f, 0.0f}; lv.up = {0.0f, 0.8f, 0.6f};
+  eng.push_event(lv);
+
+  auto rendered = render_seconds(eng, 0.15);
+  for (float s : rendered) REQUIRE(std::isfinite(s));
+
+  // Verify Save/Load preserves custom zone (T60=2.4s) & listener.up
+  const auto saved = eng.serialize_state_json();
+  iae::AudioEngine eng2;
+  REQUIRE(eng2.initialize(cfg));
+  REQUIRE(eng2.restore_state_json(saved));
+  (void)render_seconds(eng2, 0.05);
+  REQUIRE(eng2.telemetry().active_reverb_t60_sec == Approx(2.4f).margin(0.05f));
+  REQUIRE(eng2.serialize_state_json()["listener"]["up"][2].get<float>() == Approx(0.6f).margin(0.02f));
+}

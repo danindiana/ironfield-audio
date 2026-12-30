@@ -17,35 +17,42 @@ void SourceVirtualizer::clear() noexcept {
   scratch_candidates_.clear();
   free_list_.clear();
   for (auto& h : hash_table_) h = HashSlot{};
+  tombstone_count_ = 0;
   for (auto& c : clusters_) c = DistantClusterSector{};
   stats_ = VirtualizerStats{};
 }
 
-int32_t SourceVirtualizer::hash_find(uint32_t entity_id) const noexcept {
-  size_t pos = hash_entity(entity_id) & kHashMask;
+int32_t SourceVirtualizer::hash_find(uint64_t key) const noexcept {
+  size_t pos = static_cast<size_t>(hash_key(key)) & kHashMask;
   for (size_t step = 0; step < kHashCap; ++step) {
     const auto& s = hash_table_[pos];
     if (s.index == -1) return -1;
-    if (s.index >= 0 && s.key == entity_id) return s.index;
+    if (s.index >= 0 && s.key == key) return s.index;
     pos = (pos + 1) & kHashMask;
   }
   return -1;
 }
 
-void SourceVirtualizer::hash_insert(uint32_t entity_id, int32_t slot_index) noexcept {
-  size_t pos = hash_entity(entity_id) & kHashMask;
+void SourceVirtualizer::hash_insert(uint64_t key, int32_t slot_index) noexcept {
+  size_t pos = static_cast<size_t>(hash_key(key)) & kHashMask;
   int64_t first_tomb = -1;
   for (size_t step = 0; step < kHashCap; ++step) {
     auto& s = hash_table_[pos];
     if (s.index == -1) {
-      auto& dst = (first_tomb >= 0) ? hash_table_[static_cast<size_t>(first_tomb)] : s;
-      dst.key = entity_id;
-      dst.index = slot_index;
+      if (first_tomb >= 0) {
+        auto& dst = hash_table_[static_cast<size_t>(first_tomb)];
+        dst.key = key;
+        dst.index = slot_index;
+        if (tombstone_count_ > 0) --tombstone_count_;
+      } else {
+        s.key = key;
+        s.index = slot_index;
+      }
       return;
     }
     if (s.index == -2 && first_tomb < 0) {
       first_tomb = static_cast<int64_t>(pos);
-    } else if (s.index >= 0 && s.key == entity_id) {
+    } else if (s.index >= 0 && s.key == key) {
       s.index = slot_index;
       return;
     }
@@ -53,21 +60,33 @@ void SourceVirtualizer::hash_insert(uint32_t entity_id, int32_t slot_index) noex
   }
 }
 
-void SourceVirtualizer::hash_erase(uint32_t entity_id) noexcept {
-  size_t pos = hash_entity(entity_id) & kHashMask;
+void SourceVirtualizer::hash_erase(uint64_t key) noexcept {
+  size_t pos = static_cast<size_t>(hash_key(key)) & kHashMask;
   for (size_t step = 0; step < kHashCap; ++step) {
     auto& s = hash_table_[pos];
     if (s.index == -1) return;
-    if (s.index >= 0 && s.key == entity_id) {
+    if (s.index >= 0 && s.key == key) {
       s.index = -2;  // Tombstone
+      ++tombstone_count_;
       return;
     }
     pos = (pos + 1) & kHashMask;
   }
 }
 
+void SourceVirtualizer::compact_hash_table_inplace() noexcept {
+  for (auto& h : hash_table_) h = HashSlot{};
+  tombstone_count_ = 0;
+  for (size_t i = 0; i < sources_.size(); ++i) {
+    if (sources_[i].active) {
+      hash_insert(make_key(sources_[i].entity_id, sources_[i].category), static_cast<int32_t>(i));
+    }
+  }
+}
+
 int32_t SourceVirtualizer::upsert_source(const VirtualSourceState& src) noexcept {
-  const int32_t existing = hash_find(src.entity_id);
+  const uint64_t key = make_key(src.entity_id, src.category);
+  const int32_t existing = hash_find(key);
   if (existing >= 0 && static_cast<size_t>(existing) < sources_.size() &&
       sources_[static_cast<size_t>(existing)].active) {
     auto& dst = sources_[static_cast<size_t>(existing)];
@@ -75,7 +94,12 @@ int32_t SourceVirtualizer::upsert_source(const VirtualSourceState& src) noexcept
     const float prev_fade = dst.fade_gain_01;
     const float prev_dwell = dst.tier_dwell_sec;
     const int16_t prev_slot = dst.assigned_voice_slot;
+    char prev_prof[48]{};
+    std::memcpy(prev_prof, dst.profile_id, sizeof(prev_prof));
     dst = src;
+    if (!dst.profile_id[0] && prev_prof[0]) {
+      std::memcpy(dst.profile_id, prev_prof, sizeof(prev_prof));
+    }
     dst.active = true;
     dst.tier = prev_tier;
     dst.fade_gain_01 = prev_fade;
@@ -100,12 +124,13 @@ int32_t SourceVirtualizer::upsert_source(const VirtualSourceState& src) noexcept
   dst.fade_gain_01 = 0.0f;
   dst.tier_dwell_sec = 0.0f;
   dst.assigned_voice_slot = -1;
-  hash_insert(src.entity_id, idx);
+  hash_insert(key, idx);
   return idx;
 }
 
-void SourceVirtualizer::remove_source(uint32_t entity_id) noexcept {
-  const int32_t idx = hash_find(entity_id);
+void SourceVirtualizer::remove_source(uint32_t entity_id, SourceCategory category) noexcept {
+  const uint64_t key = make_key(entity_id, category);
+  const int32_t idx = hash_find(key);
   if (idx < 0 || static_cast<size_t>(idx) >= sources_.size()) return;
   auto& s = sources_[static_cast<size_t>(idx)];
   if (s.active) {
@@ -113,15 +138,25 @@ void SourceVirtualizer::remove_source(uint32_t entity_id) noexcept {
     s.tier = VirtualizationTier::InactiveVirtual;
     s.fade_gain_01 = 0.0f;
     s.assigned_voice_slot = -1;
-    hash_erase(entity_id);
+    hash_erase(key);
     if (free_list_.size() < free_list_.capacity()) {
       free_list_.push_back(static_cast<uint32_t>(idx));
+    }
+    if (tombstone_count_ > kHashCap / 4) {
+      compact_hash_table_inplace();
     }
   }
 }
 
-VirtualSourceState* SourceVirtualizer::find_source(uint32_t entity_id) noexcept {
-  const int32_t idx = hash_find(entity_id);
+void SourceVirtualizer::remove_source(uint32_t entity_id) noexcept {
+  for (uint8_t c = 0; c < static_cast<uint8_t>(SourceCategory::Count); ++c) {
+    remove_source(entity_id, static_cast<SourceCategory>(c));
+  }
+}
+
+VirtualSourceState* SourceVirtualizer::find_source(uint32_t entity_id,
+                                                   SourceCategory category) noexcept {
+  const int32_t idx = hash_find(make_key(entity_id, category));
   if (idx >= 0 && static_cast<size_t>(idx) < sources_.size() &&
       sources_[static_cast<size_t>(idx)].active) {
     return &sources_[static_cast<size_t>(idx)];

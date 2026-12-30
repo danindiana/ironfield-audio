@@ -6,17 +6,17 @@
 
 ---
 
-## 1. Automated Verification Results (Post-Adversarial Audit)
+## 1. Automated Verification Results (Post-Round 2 Adversarial Audit)
 
 | Check | Command | Measured Result |
 |---|---|---|
-| Release Regression Suite | `ctest --test-dir build --output-on-failure` | **19 / 19 test cases passed** (`34,208` assertions, `0.17 s`) |
-| ASan + UBSan Suite | `ctest --test-dir build-asan --output-on-failure` | **19 / 19 test cases passed** (`0` leaks, `0` UB/OOB errors, `0.76 s`) |
-| ThreadSanitizer (TSan) Suite | `setarch x86_64 -R ./build-tsan/iae_tests` | **19 / 19 test cases passed** (`34,208` assertions, **0 data races** in IAE!) |
+| Release Regression Suite | `./build/iae_tests` | **24 / 24 test cases passed** (`68,646` assertions) |
+| ASan + UBSan Suite | `./build-asan/iae_tests` | **24 / 24 test cases passed** (`68,646` assertions, `0` leaks, `0` UB/OOB) |
+| ThreadSanitizer (TSan) Suite | `setarch x86_64 -R ./build-tsan/iae_tests` | **24 / 24 test cases passed** (`68,646` assertions, **0 data races**) |
 | Live PipeWire TSan Run | `setarch x86_64 -R ./build-tsan/iae_demo --live --duration 0.6` | **0 data races in IAE** (only 1 expected uninstrumented system `libpulsecommon-16.1.so` warning) |
 | Audio Laboratory GUI Smoke Test | `DISPLAY=:0.0 ./build/iae_audio_lab --smoke-frames 12` | **Passed** (`exit 0`, X11 + OpenGL3 + Dear ImGui + live PipeWire audio) |
-| Offline Synthetic Demo WAV | `./build/iae_demo --offline-wav reports/demo_mix.wav --duration 14.0` | **Passed** (`14.0 s`, peak `-0.85 dBFS`, RMS `-14.65 dBFS`, clipped: **NO**, avg callback `665.4 us`, max `1177.8 us` / `5333.3 us` budget = `12.48%` CPU, `0` misses) |
-| Live PipeWire Hardware Demo | `./build/iae_demo --live --duration 1.0` | **Passed** (backend: `pipewire/pulse-simple`, `161` blocks, avg callback `1033.1 us`, max `1288.8 us`, `19.37%` CPU, `0` misses, `0` underruns) |
+| Offline Synthetic Demo WAV | `./build/iae_demo --offline-wav reports/demo_mix.wav --duration 14.0` | **Passed** (`14.0 s`, peak `-0.85 dBFS`, RMS `-14.65 dBFS`, clipped: **NO**, avg callback `689.4 us`, max `1397.4 us` / `5333.3 us` budget = `12.93%` CPU, `0` misses) |
+| Live PipeWire Hardware Demo | `./build/iae_demo --live --duration 1.0` | **Passed** (backend: `pipewire/pulse-simple`, `161` blocks, avg callback `947.0 us`, max `1461.5 us`, `17.76%` CPU, `0` misses, `0` underruns) |
 | Asset Factory (with FFTW3f 3.3.10) | `./build/iae_asset_factory --output-dir assets --report reports/asset_library_report.json` | **183 / 183 sound packages generated and QA-passed** (`0` failed) |
 | Independent Package Validator | `python3 tools/validation/validate_packages.py` | **183 / 183 packages verified** (SHA-256, WAV header, non-clipping peak, licenses, sidecars) |
 | Ironfield / IAF Interop Scan | `python3 tools/validation/scan_ironfield_interop.py` | **14 / 14 `ironfield` vehicles mapped**; **14 IAF packages scanned** with `14` audio-declaration tasks generated |
@@ -40,6 +40,19 @@
 | **IAE-AUD-11** | Medium | WAV parser lacked 64-bit chunk-size overflow checks & safe bounds; FDN early taps unscaled for non-48 kHz sample rates | Hardened `load_wav_file()` with `uint64_t` chunk arithmetic and channel/rate/size caps (Test 17); scaled FDN early taps by `sample_rate_ / 48000.0f` and `room_scale` |
 | **IAE-AUD-12** | Low | `FFTW3f` linked to `iae_asset_factory` was unused; `imgui.ini` accidentally tracked in git | Wired `fftwf_plan_dft_r2c_1d` into `audio_analyzer.cpp` (with radix-2 fallback) and ignored/untracked `imgui.ini` |
 
+### Round 2 Adversarial Audit (8 Additional Findings Resolved)
+
+| ID | Severity | Finding | Fix & Verification |
+|---|---|---|---|
+| **IAE-R2-01** | Critical | `try_open_sdl3()` leaked `SDL_INIT_AUDIO` when rejecting dummy driver; `hw_active_` was non-atomic across device threads | Quits newly-inited SDL audio cleanly on rejection; made `hw_active_` `std::atomic<bool>` and clears it on fatal write errors |
+| **IAE-R2-02** | High | `SourceVirtualizer` open-addressing hash table never compacted tombstones (`-2`), risking O(N) probe degradation over long campaigns | Added zero-allocation in-place hash compaction (`compact_hash_table_inplace()`) once tombstones exceed `kHashCap / 4` (Test 21: 20k churn cycles) |
+| **IAE-R2-03** | High | `SourceVirtualizer` hash key used only `entity_id`, causing `FireDamage` + `Vehicle` sources on the same entity to overwrite each other | Composite 64-bit hash key `(entity_id << 8) | category` (Test 21) |
+| **IAE-R2-04** | High | Distant vehicles spawned beyond `intermediate_dist_m` stayed silent forever when later driving close to the listener | Preserved `profile_id` & `engine_running` in `VirtualSourceState` and auto-promoted approaching vehicles to physical slots in `VehicleMotionUpdated` (Test 20) |
+| **IAE-R2-05** | High | `DoubleBufferedAudioStream::open()` didn't clamp WAV `data_bytes` to actual file size or validate `sample_rate` | Hardened chunk loop with 64-bit bounds, actual file-size clamping, and `sample_rate` validation (Test 22) |
+| **IAE-R2-06** | Medium | Reused/stolen transient voices did not reset `body_filter`/`debris_filter` state; negative UI cue index produced negative modulo | Added `.reset()` on all transient allocations and `std::abs(v.subtype) % 5` (Test 24) |
+| **IAE-R2-07** | Medium | Unterminated `AudioEvent::profile_id` / `tag_id` could OOB-read in `strstr` / `audio_event_to_json` | Enforced NUL-termination in `process_single_event_rt()`, `DialogueSystem`, and `strnlen` in `audio_event_to_json` (Test 24) |
+| **IAE-R2-08** | Medium | Parent `Vehicles` bus gain=`0` still sent vehicle sub-bus reverb energy; Save/Load omitted `listener.up` and custom acoustic zones | Scaled vehicle sub-bus reverb send by parent `Vehicles` gain (Test 23); persisted `listener.up` and `acoustics_.zones()` in Save/Load (Test 24) |
+
 ---
 
 ## 3. Large-Scale Source Virtualization Benchmarks (`48 kHz`, `256` frames = `5333.3 us` budget)
@@ -48,9 +61,9 @@ Measured via `./build/iae_bench --output reports/virtualization_benchmark.json`:
 
 | Logical Sources | Avg Callback (µs) | P95 (µs) | Max (µs) | Single-Core CPU % | Deadline Misses | Full Voices | Inter Voices | Active Clusters | Inactive Virtual | Master Peak (lin) |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **100** | 824.4 | 896.9 | 989.9 | 15.46% | 0 | 24 | 14 | 8 | 0 | 0.753 |
-| **1,000** | 844.1 | 917.0 | 1123.9 | 15.83% | 0 | 24 | 14 | 8 | 0 | 0.777 |
-| **10,000** | 928.9 | 1004.7 | 1194.1 | 17.42% | 0 | 24 | 14 | 8 | 5,811 | 0.777 |
+| **100** | 919.2 | 1234.3 | 2359.6 | 17.23% | 0 | 24 | 14 | 8 | 0 | 0.753 |
+| **1,000** | 908.9 | 987.2 | 2479.0 | 17.04% | 0 | 24 | 14 | 8 | 0 | 0.777 |
+| **10,000** | 1004.3 | 1092.6 | 1515.1 | 18.83% | 0 | 24 | 14 | 8 | 5,811 | 0.777 |
 
 ---
 

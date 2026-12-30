@@ -118,6 +118,9 @@ inline const char* audio_event_type_name(AudioEventType t) {
 }
 
 inline nlohmann::json audio_event_to_json(const AudioEvent& ev) {
+  const auto safe_str = [](const char* buf, size_t cap) {
+    return std::string(buf, ::strnlen(buf, cap));
+  };
   return nlohmann::json{
       {"contract_version", ev.contract_version},
       {"sequence_id", ev.sequence_id},
@@ -128,8 +131,8 @@ inline nlohmann::json audio_event_to_json(const AudioEvent& ev) {
       {"position", {ev.position.x, ev.position.y, ev.position.z}},
       {"velocity", {ev.velocity.x, ev.velocity.y, ev.velocity.z}},
       {"forward", {ev.forward.x, ev.forward.y, ev.forward.z}},
-      {"profile_id", std::string(ev.profile_id)},
-      {"tag_id", std::string(ev.tag_id)},
+      {"profile_id", safe_str(ev.profile_id, sizeof(ev.profile_id))},
+      {"tag_id", safe_str(ev.tag_id, sizeof(ev.tag_id))},
       {"payload",
        {{"f", {ev.f0, ev.f1, ev.f2, ev.f3, ev.f4, ev.f5, ev.f6, ev.f7}},
         {"i", {ev.i0, ev.i1}},

@@ -189,8 +189,10 @@ vehicles::VehicleAudioVoice* AudioEngine::allocate_vehicle_voice(uint32_t entity
 void AudioEngine::process_single_event_rt(const AudioEvent& raw_ev, bool from_delay_queue) noexcept {
   if (raw_ev.contract_version != kAudioContractVersion) return;
 
-  // Sanitize all spatial vectors up-front so untrusted NaN/Inf can never poison DSP filters!
+  // Sanitize all spatial vectors & fixed strings up-front so untrusted input can never poison DSP or OOB-read!
   AudioEvent ev = raw_ev;
+  ev.profile_id[sizeof(ev.profile_id) - 1] = '\0';
+  ev.tag_id[sizeof(ev.tag_id) - 1] = '\0';
   ev.position = sanitize_vec3(ev.position);
   ev.velocity = sanitize_vec3(ev.velocity);
   ev.forward = normalize_safe(sanitize_vec3(ev.forward, {1.0f, 0.0f, 0.0f}));
@@ -232,9 +234,12 @@ void AudioEngine::process_single_event_rt(const AudioEvent& raw_ev, bool from_de
       vs.category = spatial::SourceCategory::Vehicle;
       vs.position = ev.position;
       vs.velocity = ev.velocity;
+      vs.forward = ev.forward;
       vs.base_priority = 1.0f;
       vs.max_audible_dist_m = 450.0f;
       vs.activity_energy = 0.6f;
+      vs.engine_running = (ev.flags & 1u) != 0u;
+      copy_fixed_str(vs.profile_id, sizeof(vs.profile_id), ev.profile_id);
       virtualizer_.upsert_source(vs);
       break;
     }
@@ -252,6 +257,9 @@ void AudioEngine::process_single_event_rt(const AudioEvent& raw_ev, bool from_de
     }
 
     case AudioEventType::EngineStarted: {
+      if (auto* vs = virtualizer_.find_source(ev.entity_id, spatial::SourceCategory::Vehicle)) {
+        vs->engine_running = true;
+      }
       auto* v = allocate_vehicle_voice(ev.entity_id, ev.profile_id, ev.position);
       if (v) {
         auto snap = v->snapshot();
@@ -263,6 +271,9 @@ void AudioEngine::process_single_event_rt(const AudioEvent& raw_ev, bool from_de
     }
 
     case AudioEventType::EngineStopped: {
+      if (auto* vs = virtualizer_.find_source(ev.entity_id, spatial::SourceCategory::Vehicle)) {
+        vs->engine_running = false;
+      }
       if (auto* v = find_vehicle_voice(ev.entity_id)) {
         v->trigger_engine_stop();
       }
@@ -270,7 +281,9 @@ void AudioEngine::process_single_event_rt(const AudioEvent& raw_ev, bool from_de
     }
 
     case AudioEventType::EngineStateUpdated: {
-      if (auto* v = find_vehicle_voice(ev.entity_id)) {
+      auto* v = find_vehicle_voice(ev.entity_id);
+      auto* vs = virtualizer_.find_source(ev.entity_id, spatial::SourceCategory::Vehicle);
+      if (v) {
         auto snap = v->snapshot();
         snap.rpm = sanitize_float(ev.f0, v->profile().idle_rpm);
         snap.load_01 = clampf(ev.f3, 0.0f, 1.0f);
@@ -278,15 +291,29 @@ void AudioEngine::process_single_event_rt(const AudioEvent& raw_ev, bool from_de
         snap.engine_damage_01 = clampf(ev.f5, 0.0f, 1.0f);
         snap.cooling_fan_01 = clampf(ev.f6, 0.0f, 1.0f);
         v->set_snapshot(snap);
-        if (auto* vs = virtualizer_.find_source(ev.entity_id)) {
-          vs->activity_energy = 0.4f + 0.8f * snap.load_01;
-        }
+        if (vs) vs->activity_energy = 0.4f + 0.8f * snap.load_01;
+      } else if (vs) {
+        vs->activity_energy = 0.4f + 0.8f * clampf(ev.f3, 0.0f, 1.0f);
       }
       break;
     }
 
     case AudioEventType::VehicleMotionUpdated: {
-      if (auto* v = find_vehicle_voice(ev.entity_id)) {
+      auto* vs = virtualizer_.find_source(ev.entity_id, spatial::SourceCategory::Vehicle);
+      if (vs) {
+        vs->position = ev.position;
+        vs->velocity = ev.velocity;
+        vs->forward = ev.forward;
+      }
+      auto* v = find_vehicle_voice(ev.entity_id);
+      // Smoothly promote a previously distant virtualized vehicle once it enters audible range!
+      if (!v && vs && length(ev.position - listener_.position) <= virtualizer_.budgets().intermediate_dist_m) {
+        v = allocate_vehicle_voice(ev.entity_id, vs->profile_id, ev.position);
+        if (v && !vs->engine_running) {
+          v->trigger_engine_stop();
+        }
+      }
+      if (v) {
         auto snap = v->snapshot();
         snap.position = ev.position;
         snap.velocity = ev.velocity;
@@ -299,10 +326,6 @@ void AudioEngine::process_single_event_rt(const AudioEvent& raw_ev, bool from_de
         snap.chassis_damage_01 = clampf(ev.f5, 0.0f, 1.0f);
         snap.wetness_01 = clampf(ev.f6, 0.0f, 1.0f);
         v->set_snapshot(snap);
-      }
-      if (auto* vs = virtualizer_.find_source(ev.entity_id)) {
-        vs->position = ev.position;
-        vs->velocity = ev.velocity;
       }
       break;
     }
@@ -821,6 +844,21 @@ nlohmann::json AudioEngine::serialize_state_json() const {
   }
   j["occluders"] = occs;
 
+  nlohmann::json zones = nlohmann::json::array();
+  for (const auto& z : acoustics_.zones()) {
+    if (!z.active) continue;
+    zones.push_back({{"zone_id", z.zone_id},
+                     {"center", {z.center.x, z.center.y, z.center.z}},
+                     {"radius_m", z.radius_m},
+                     {"reverb_t60_sec", z.reverb_t60_sec},
+                     {"reverb_damping_01", z.reverb_damping_01},
+                     {"early_reflections", z.early_reflections},
+                     {"room_scale", z.room_scale},
+                     {"forest_attenuation", z.forest_attenuation},
+                     {"is_interior", z.is_interior}});
+  }
+  j["zones"] = zones;
+
   nlohmann::json fires = nlohmann::json::array();
   for (const auto& f : effects_.fires()) {
     if (!f.active || f.extinguishing) continue;
@@ -847,6 +885,10 @@ bool AudioEngine::restore_state_json(const nlohmann::json& j) {
     }
     if (l.contains("forward") && l["forward"].size() == 3) {
       listener_.forward = normalize_safe(sanitize_vec3({l["forward"][0], l["forward"][1], l["forward"][2]}));
+    }
+    if (l.contains("up") && l["up"].size() == 3) {
+      listener_.up = normalize_safe(sanitize_vec3({l["up"][0], l["up"][1], l["up"][2]}, {0.0f, 1.0f, 0.0f}),
+                                    {0.0f, 1.0f, 0.0f});
     }
     listener_.perspective = static_cast<CameraPerspective>(
         std::clamp(l.value("perspective", 4), 0, static_cast<int>(CameraPerspective::Count) - 1));
@@ -939,6 +981,24 @@ bool AudioEngine::restore_state_json(const nlohmann::json& j) {
       p.material_absorption = clampf(oj.value("material_absorption", 0.72f), 0.0f, 1.0f);
       p.active = true;
       acoustics_.upsert_occluder(p);
+    }
+  }
+  if (j.contains("zones") && j["zones"].is_array()) {
+    for (const auto& zj : j["zones"]) {
+      acoustics::AcousticZone z{};
+      z.zone_id = zj.value("zone_id", 0u);
+      if (zj.contains("center") && zj["center"].size() == 3) {
+        z.center = sanitize_vec3({zj["center"][0], zj["center"][1], zj["center"][2]});
+      }
+      z.radius_m = std::max(1.0f, sanitize_float(zj.value("radius_m", 60.0f), 60.0f));
+      z.reverb_t60_sec = clampf(zj.value("reverb_t60_sec", 0.95f), 0.12f, 6.0f);
+      z.reverb_damping_01 = clampf(zj.value("reverb_damping_01", 0.35f), 0.05f, 0.85f);
+      z.early_reflections = clampf(zj.value("early_reflections", 0.25f), 0.0f, 1.0f);
+      z.room_scale = clampf(zj.value("room_scale", 1.0f), 0.25f, 2.0f);
+      z.forest_attenuation = clampf(zj.value("forest_attenuation", 0.0f), 0.0f, 1.0f);
+      z.is_interior = zj.value("is_interior", false);
+      z.active = true;
+      acoustics_.upsert_zone(z);
     }
   }
 

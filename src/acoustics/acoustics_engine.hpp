@@ -76,6 +76,7 @@ class AcousticsEngine {
   const std::array<AcousticOccluderProxy, kMaxOccluders>& occluders() const noexcept {
     return occluders_;
   }
+  const std::array<AcousticZone, kMaxZones>& zones() const noexcept { return zones_; }
   uint32_t active_occluder_count() const noexcept;
 
  private:

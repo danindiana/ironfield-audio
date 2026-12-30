@@ -64,6 +64,8 @@ void EffectsAudioEngine::trigger_discharge(uint32_t entity_id, const Vec3& pos,
   v->p0 = v->p1 = v->p2 = v->p3 = 0.0f;
   v->rng.seed(0xD15C0001u ^ (++seed_counter_ * 2654435761u));
   v->pink.seed(0xD15C0002u ^ (seed_counter_ * 2246822519u));
+  v->body_filter.reset();
+  v->debris_filter.reset();
   const float body_fc = 420.0f - 75.0f * static_cast<float>(v->subtype);
   v->body_filter.configure(dsp::BiquadFilter::Type::LowPass, sample_rate_, body_fc, 0.9f);
   v->debris_filter.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_, 1800.0f, 1.2f);
@@ -89,6 +91,8 @@ void EffectsAudioEngine::trigger_impact(uint32_t entity_id, const Vec3& pos,
   v->p0 = v->p1 = v->p2 = v->p3 = 0.0f;
   v->rng.seed(0x1A9C0001u ^ (++seed_counter_ * 2654435761u));
   v->pink.seed(0x1A9C0002u ^ (seed_counter_ * 2246822519u));
+  v->body_filter.reset();
+  v->debris_filter.reset();
   v->body_filter.configure(dsp::BiquadFilter::Type::LowPass, sample_rate_,
                            (surface == ImpactSurface::Glass) ? 6500.0f : 650.0f, 0.85f);
   v->debris_filter.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_,
@@ -115,6 +119,8 @@ void EffectsAudioEngine::trigger_explosion(uint32_t entity_id, const Vec3& pos,
   v->p0 = v->p1 = v->p2 = v->p3 = 0.0f;
   v->rng.seed(0xE9900001u ^ (++seed_counter_ * 2654435761u));
   v->pink.seed(0xE9900002u ^ (seed_counter_ * 2246822519u));
+  v->body_filter.reset();
+  v->debris_filter.reset();
   v->body_filter.configure(dsp::BiquadFilter::Type::LowPass, sample_rate_, 180.0f, 0.9f);
   v->debris_filter.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_, 1400.0f, 0.9f);
   v->spatial_proc.reset();
@@ -137,6 +143,7 @@ void EffectsAudioEngine::trigger_flyby(uint32_t entity_id, const Vec3& pos,
   v->spatialized = true;
   v->p0 = 0.0f;
   v->rng.seed(0xF1AB0001u ^ (++seed_counter_ * 2654435761u));
+  v->body_filter.reset();
   v->body_filter.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_, 1600.0f, 1.8f);
   v->spatial_proc.reset();
 }
@@ -333,7 +340,8 @@ float EffectsAudioEngine::synth_transient_mono(TransientVoice& v,
     }
 
     case TransientKind::InterfaceCue: {
-      const float base_hz = 520.0f + 160.0f * static_cast<float>(v.subtype % 5);
+      const int idx = std::abs(v.subtype) % 5;
+      const float base_hz = 520.0f + 160.0f * static_cast<float>(idx);
       v.p0 += base_hz * inv_sr_;
       const float env = std::exp(-t * 32.0f);
       out = (std::sin(v.p0 * kTwoPi) * 0.7f + std::sin(v.p0 * kTwoPi * 2.0f) * 0.2f) *
