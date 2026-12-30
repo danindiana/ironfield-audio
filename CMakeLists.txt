@@ -7,6 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(IAE_BUILD_GUI "Build standalone graphical Audio Laboratory (SDL3 + OpenGL3 + Dear ImGui)" ON)
+option(IAE_BUILD_DEMO "Build standalone synthetic moving-vehicle demo" ON)
 option(IAE_BUILD_TESTS "Build Catch2 v3 regression test suite" ON)
 option(IAE_BUILD_BENCHMARKS "Build 100/1k/10k virtualization benchmarks" ON)
 option(IAE_BUILD_TOOLS "Build offline procedural sound asset factory" ON)
@@ -59,8 +60,10 @@ macro(iae_declare_dep NAME SUBDIR REPO TAG)
   endif()
 endmacro()
 
-iae_declare_dep(nlohmann_json nlohmann_json-src https://github.com/nlohmann/json.git v3.11.3)
-FetchContent_MakeAvailable(nlohmann_json)
+if(NOT TARGET nlohmann_json::nlohmann_json)
+  iae_declare_dep(nlohmann_json nlohmann_json-src https://github.com/nlohmann/json.git v3.11.3)
+  FetchContent_MakeAvailable(nlohmann_json)
+endif()
 
 if(IAE_BUILD_TESTS)
   iae_declare_dep(Catch2 catch2-src https://github.com/catchorg/Catch2.git v3.8.0)
@@ -150,9 +153,11 @@ endif()
 # =============================================================================
 # Standalone Synthetic Moving-Vehicle Demo (Mandatory Deliverable Sec. 32)
 # =============================================================================
-add_executable(iae_demo apps/demo_main.cpp)
-target_compile_options(iae_demo PRIVATE ${IAE_STRICT_FP_FLAGS} ${IAE_WARN_FLAGS})
-target_link_libraries(iae_demo PRIVATE iae_core)
+if(IAE_BUILD_DEMO)
+  add_executable(iae_demo apps/demo_main.cpp)
+  target_compile_options(iae_demo PRIVATE ${IAE_STRICT_FP_FLAGS} ${IAE_WARN_FLAGS})
+  target_link_libraries(iae_demo PRIVATE iae_core)
+endif()
 
 # =============================================================================
 # Standalone Graphical Audio Laboratory (Directive Sec. 27)
