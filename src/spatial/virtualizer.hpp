@@ -103,6 +103,7 @@ class SourceVirtualizer {
   void update(const ListenerState& listener, float dt_sec) noexcept;
 
   const std::vector<VirtualSourceState>& sources() const noexcept { return sources_; }
+  const std::vector<uint32_t>& promoted_indices() const noexcept { return promoted_indices_; }
   const std::array<DistantClusterSector, kClusterSectors>& clusters() const noexcept {
     return clusters_;
   }
@@ -140,6 +141,7 @@ class SourceVirtualizer {
   VirtualizerBudgets budgets_{};
   std::vector<VirtualSourceState> sources_;
   std::vector<CandidateRef> scratch_candidates_;  // Pre-allocated! Zero RT allocs!
+  std::vector<uint32_t> promoted_indices_;        // Pre-allocated O(1) promoted list!
   std::vector<HashSlot> hash_table_;              // Pre-allocated O(1) index
   std::vector<uint32_t> free_list_;               // Pre-allocated reusable slot stack
   uint32_t tombstone_count_ = 0;

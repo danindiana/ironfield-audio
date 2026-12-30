@@ -26,9 +26,12 @@ SpatialEvaluation evaluate_spatial(const SpatialParams& src, const ListenerState
     ev.distance_gain = clampf(inv_att * edge_fade, 0.0f, 1.0f);
   }
 
-  // Listener orthonormal basis (+X forward, +Y up, +Z right)
+  // Listener orthonormal basis (+X forward, +Y up, +Z right) — guaranteed non-degenerate even if up || fwd!
   const Vec3 fwd = normalize_safe(listener.forward, {1.0f, 0.0f, 0.0f});
-  const Vec3 up_raw = normalize_safe(listener.up, {0.0f, 1.0f, 0.0f});
+  Vec3 up_raw = normalize_safe(listener.up, {0.0f, 1.0f, 0.0f});
+  if (std::fabs(dot(fwd, up_raw)) > 0.995f) {
+    up_raw = (std::fabs(fwd.y) < 0.9f) ? Vec3{0.0f, 1.0f, 0.0f} : Vec3{1.0f, 0.0f, 0.0f};
+  }
   const Vec3 right = normalize_safe(cross(fwd, up_raw), {0.0f, 0.0f, 1.0f});
   const Vec3 up = normalize_safe(cross(right, fwd), {0.0f, 1.0f, 0.0f});
 

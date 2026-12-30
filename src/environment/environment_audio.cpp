@@ -20,8 +20,21 @@ void EnvironmentAudioEngine::reset() noexcept {
   creak_env_ = 0.0f;
   filter_tick_ = 0;
 
+  wind_bpf_l_.reset();
+  wind_bpf_r_.reset();
+  canopy_bpf_l_.reset();
+  canopy_bpf_r_.reset();
+  rain_filter_l_.reset();
+  rain_filter_r_.reset();
+  thunder_lpf_.reset();
+  water_bpf_.reset();
+  shelter_lpf_l_.reset();
+  shelter_lpf_r_.reset();
+
   wind_bpf_l_.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_, 320.0f, 1.4f);
   wind_bpf_r_.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_, 345.0f, 1.4f);
+  canopy_bpf_l_.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_, 540.0f, 1.2f);
+  canopy_bpf_r_.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_, 590.0f, 1.2f);
   rain_filter_l_.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_, 2200.0f, 0.7f);
   rain_filter_r_.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_, 2350.0f, 0.7f);
   thunder_lpf_.configure(dsp::BiquadFilter::Type::LowPass, sample_rate_, 140.0f, 0.8f);
@@ -62,6 +75,9 @@ void EnvironmentAudioEngine::render_sample(float wind_exposure_01, float exterio
     const float wind_fc = clampf(190.0f + wind_norm * 420.0f * gust, 120.0f, 1400.0f);
     wind_bpf_l_.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_, wind_fc, 1.3f);
     wind_bpf_r_.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_, wind_fc * 1.08f, 1.3f);
+    const float canopy_fc = clampf(420.0f + wind_norm * 580.0f * gust, 260.0f, 2200.0f);
+    canopy_bpf_l_.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_, canopy_fc, 1.2f);
+    canopy_bpf_r_.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_, canopy_fc * 1.09f, 1.2f);
 
     // Rain spectral profile per surface (Directive Section 18)
     float rain_fc = 2100.0f;
@@ -148,9 +164,9 @@ void EnvironmentAudioEngine::render_sample(float wind_exposure_01, float exterio
       break;
     }
     case SoundscapeKind::Forest: {
-      // Canopy rustle + wood creaks + woodland birds
-      e_l += (pl * 0.08f + wind_bpf_l_.process(wl) * 0.06f) * (0.6f + 0.6f * gust);
-      e_r += (pr * 0.08f + wind_bpf_r_.process(wr) * 0.06f) * (0.6f + 0.6f * gust);
+      // Dedicated canopy filter so weather wind filter state is never double-clocked!
+      e_l += (pl * 0.08f + canopy_bpf_l_.process(wl) * 0.06f) * (0.6f + 0.6f * gust);
+      e_r += (pr * 0.08f + canopy_bpf_r_.process(wr) * 0.06f) * (0.6f + 0.6f * gust);
       break;
     }
     case SoundscapeKind::River:
@@ -182,9 +198,9 @@ void EnvironmentAudioEngine::render_sample(float wind_exposure_01, float exterio
       break;
     }
     case SoundscapeKind::Snowfield: {
-      // Crisp whistling high-altitude wind, hushed wildlife
-      e_l += wind_bpf_l_.process(pl) * 0.12f * gust;
-      e_r += wind_bpf_r_.process(pr) * 0.12f * gust;
+      // Crisp whistling high-altitude wind using dedicated soundscape filter
+      e_l += canopy_bpf_l_.process(pl) * 0.12f * gust;
+      e_r += canopy_bpf_r_.process(pr) * 0.12f * gust;
       break;
     }
     case SoundscapeKind::Count:

@@ -66,6 +66,8 @@ class EnvironmentAudioEngine {
 
   dsp::BiquadFilter wind_bpf_l_;
   dsp::BiquadFilter wind_bpf_r_;
+  dsp::BiquadFilter canopy_bpf_l_;
+  dsp::BiquadFilter canopy_bpf_r_;
   dsp::BiquadFilter rain_filter_l_;
   dsp::BiquadFilter rain_filter_r_;
   dsp::BiquadFilter thunder_lpf_;

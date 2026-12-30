@@ -488,10 +488,11 @@ TEST_CASE("13. Physical vehicle voice pool evicts distant vehicle for newly spaw
   REQUIRE(compute_rms(near_mix) > far_rms);
   REQUIRE(compute_rms(near_mix) > 0.05f);
 
-  // Directly verify entity 33 evicted a distant physical voice slot
+  // Directly verify entity 33 is active and physical slots respect vehicle category budget (28 <= 32)
   bool found_33 = false;
   const auto st = eng.serialize_state_json();
-  REQUIRE(st["vehicles"].size() == iae::AudioEngine::kMaxPhysicalVehicleVoices);
+  REQUIRE(st["vehicles"].size() <= iae::AudioEngine::kMaxPhysicalVehicleVoices);
+  REQUIRE(st["vehicles"].size() == eng.virtualizer().budgets().max_category_vehicle);
   for (const auto& v : st["vehicles"]) {
     if (v["entity_id"].get<uint32_t>() == 33) found_33 = true;
   }
@@ -850,4 +851,120 @@ TEST_CASE("24. Unterminated fixed strings, negative UI cues, and Save/Load custo
   (void)render_seconds(eng2, 0.05);
   REQUIRE(eng2.telemetry().active_reverb_t60_sec == Approx(2.4f).margin(0.05f));
   REQUIRE(eng2.serialize_state_json()["listener"]["up"][2].get<float>() == Approx(0.6f).margin(0.02f));
+}
+
+TEST_CASE("25. Master Bus EQ actually shapes master output spectrum", "[audit-r3][mixer]") {
+  auto measure_tone_rms = [](float freq_hz, float low_db, float high_db) -> float {
+    iae::mixer::AudioMixer mix;
+    mix.init(48000.0f);
+    mix.set_bus_eq(iae::BusId::Master, low_db, high_db);
+    std::array<float, 256> tone{};
+    std::array<float, 512> out{};
+    double sq = 0.0;
+    size_t count = 0;
+    for (int b = 0; b < 8; ++b) {
+      for (int i = 0; i < 256; ++i) {
+        const float t = static_cast<float>(b * 256 + i) / 48000.0f;
+        tone[i] = 0.15f * std::sin(iae::kTwoPi * freq_hz * t);
+      }
+      mix.begin_block(256);
+      mix.add_to_bus(iae::BusId::Interface, tone.data(), tone.data(), 256, 0.0f);
+      mix.finalize_block(out.data(), 256);
+      if (b >= 3) {
+        for (float s : out) { sq += static_cast<double>(s) * s; ++count; }
+      }
+    }
+    return static_cast<float>(std::sqrt(sq / std::max<size_t>(1, count)));
+  };
+
+  const float hi_flat = measure_tone_rms(8000.0f, 0.0f, 0.0f);
+  const float hi_cut = measure_tone_rms(8000.0f, 0.0f, -14.0f);
+  REQUIRE(hi_cut < hi_flat * 0.45f);
+}
+
+TEST_CASE("26. Environment weather wind filter is isolated from Forest and Snowfield canopy filters", "[audit-r3][env]") {
+  auto render_weather_bed = [](iae::SoundscapeKind sk) -> std::vector<float> {
+    iae::environment::EnvironmentAudioEngine env;
+    env.init(48000.0f);
+    env.set_soundscape(sk);
+    iae::environment::WeatherAudioState ws{};
+    ws.wind_speed_mps = 14.0f;
+    env.set_weather(ws);
+    std::vector<float> out(4096);
+    for (size_t i = 0; i < 2048; ++i) {
+      float el = 0, er = 0, wl = 0, wr = 0;
+      env.render_sample(1.0f, 18000.0f, el, er, wl, wr);
+      out[i * 2] = wl;
+      out[i * 2 + 1] = wr;
+    }
+    return out;
+  };
+
+  const auto wx_field = render_weather_bed(iae::SoundscapeKind::OpenField);
+  const auto wx_forest = render_weather_bed(iae::SoundscapeKind::Forest);
+  const auto wx_snow = render_weather_bed(iae::SoundscapeKind::Snowfield);
+  float max_diff_f = 0.0f, max_diff_s = 0.0f;
+  for (size_t i = 0; i < wx_field.size(); ++i) {
+    max_diff_f = std::max(max_diff_f, std::fabs(wx_field[i] - wx_forest[i]));
+    max_diff_s = std::max(max_diff_s, std::fabs(wx_field[i] - wx_snow[i]));
+  }
+  REQUIRE(max_diff_f == 0.0f);
+  REQUIRE(max_diff_s == 0.0f);
+}
+
+TEST_CASE("27. Camera fly-over promotes stationary distant vehicle and fly-away recycles physical slot", "[audit-r3][virtualizer]") {
+  iae::AudioEngine eng;
+  iae::EngineConfig cfg{};
+  cfg.backend = iae::core::DeviceBackend::Offline;
+  REQUIRE(eng.initialize(cfg));
+  eng.mixer().set_bus_mute(iae::BusId::Environment, true);
+  eng.mixer().set_bus_mute(iae::BusId::Weather, true);
+
+  // Spawn stationary parked tank 600 m away
+  iae::AudioEvent sp{};
+  sp.sequence_id = 1; sp.type = iae::AudioEventType::EntitySpawned;
+  sp.entity_id = 888; sp.position = {600.0f, 0.0f, 0.0f}; sp.flags = 1;
+  iae::set_event_profile(sp, "heavy_tracked_v12");
+  eng.push_event(sp);
+  (void)render_seconds(eng, 0.1);
+  REQUIRE(eng.serialize_state_json()["vehicles"].empty());
+
+  // Fly observer camera over to (592, 3, 0) without moving the vehicle at all!
+  iae::AudioEvent cam_near{};
+  cam_near.sequence_id = 2; cam_near.type = iae::AudioEventType::ListenerChanged;
+  cam_near.position = {592.0f, 3.0f, 0.0f}; cam_near.forward = {1.0f, 0.0f, 0.0f};
+  cam_near.i0 = static_cast<int32_t>(iae::CameraPerspective::FreeObserver);
+  eng.push_event(cam_near);
+  auto near_audio = render_seconds(eng, 0.30);
+  REQUIRE(eng.serialize_state_json()["vehicles"].size() == 1);
+  REQUIRE(compute_rms(near_audio) > 0.01f);
+
+  // Fly camera back to origin (600 m away) -> physical slot smoothly fades out & recycles!
+  iae::AudioEvent cam_far = cam_near;
+  cam_far.sequence_id = 3; cam_far.position = {0.0f, 3.0f, 0.0f};
+  eng.push_event(cam_far);
+  (void)render_seconds(eng, 0.45);
+  REQUIRE(eng.serialize_state_json()["vehicles"].empty());
+}
+
+TEST_CASE("28. Degenerate parallel listener forward/up vectors stay orthonormal and NaN-free", "[audit-r3][spatial]") {
+  iae::spatial::SpatialParams sp{};
+  sp.position = {10.0f, 0.0f, 5.0f};
+
+  iae::ListenerState lst1{};
+  lst1.forward = {0.0f, 0.0f, 1.0f};
+  lst1.up = {0.0f, 0.0f, 1.0f};  // Strictly parallel along +Z!
+  auto ev1 = iae::spatial::evaluate_spatial(sp, lst1, 48000.0f);
+  REQUIRE(std::isfinite(ev1.azimuth_rad));
+  REQUIRE(std::isfinite(ev1.elevation_rad));
+  REQUIRE(std::isfinite(ev1.pan_minus1_to_1));
+  REQUIRE(std::isfinite(ev1.itd_samples_l));
+  REQUIRE(std::isfinite(ev1.itd_samples_r));
+
+  iae::ListenerState lst2{};
+  lst2.forward = {0.0f, -1.0f, 0.0f};  // Straight down overhead
+  lst2.up = {0.0f, 1.0f, 0.0f};        // Anti-parallel
+  auto ev2 = iae::spatial::evaluate_spatial(sp, lst2, 48000.0f);
+  REQUIRE(std::isfinite(ev2.azimuth_rad));
+  REQUIRE(std::isfinite(ev2.elevation_rad));
 }

@@ -8,6 +8,7 @@ namespace iae::spatial {
 SourceVirtualizer::SourceVirtualizer(size_t max_logical_sources) {
   sources_.reserve(max_logical_sources);
   scratch_candidates_.reserve(max_logical_sources);
+  promoted_indices_.reserve(128);
   hash_table_.assign(kHashCap, HashSlot{});
   free_list_.reserve(max_logical_sources);
 }
@@ -15,6 +16,7 @@ SourceVirtualizer::SourceVirtualizer(size_t max_logical_sources) {
 void SourceVirtualizer::clear() noexcept {
   sources_.clear();
   scratch_candidates_.clear();
+  promoted_indices_.clear();
   free_list_.clear();
   for (auto& h : hash_table_) h = HashSlot{};
   tombstone_count_ = 0;
@@ -167,6 +169,7 @@ VirtualSourceState* SourceVirtualizer::find_source(uint32_t entity_id,
 void SourceVirtualizer::update(const ListenerState& listener, float dt_sec) noexcept {
   const float dt = clampf(dt_sec, 0.0f, 0.25f);
   scratch_candidates_.clear();
+  promoted_indices_.clear();
 
   for (size_t s = 0; s < kClusterSectors; ++s) {
     clusters_[s] = DistantClusterSector{};
@@ -290,6 +293,13 @@ void SourceVirtualizer::update(const ListenerState& listener, float dt_sec) noex
         src.tier = desired;
         src.tier_dwell_sec = 0.0f;
         ++stats_.tier_transitions;
+      }
+    }
+
+    if (src.tier == VirtualizationTier::FullFidelity ||
+        src.tier == VirtualizationTier::Intermediate) {
+      if (promoted_indices_.size() < promoted_indices_.capacity()) {
+        promoted_indices_.push_back(scratch_candidates_[rank].idx);
       }
     }
 

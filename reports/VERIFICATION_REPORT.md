@@ -6,17 +6,17 @@
 
 ---
 
-## 1. Automated Verification Results (Post-Round 2 Adversarial Audit)
+## 1. Automated Verification Results (Post-Round 3 Adversarial Audit)
 
 | Check | Command | Measured Result |
 |---|---|---|
-| Release Regression Suite | `./build/iae_tests` | **24 / 24 test cases passed** (`68,646` assertions) |
-| ASan + UBSan Suite | `./build-asan/iae_tests` | **24 / 24 test cases passed** (`68,646` assertions, `0` leaks, `0` UB/OOB) |
-| ThreadSanitizer (TSan) Suite | `setarch x86_64 -R ./build-tsan/iae_tests` | **24 / 24 test cases passed** (`68,646` assertions, **0 data races**) |
+| Release Regression Suite | `./build/iae_tests` | **28 / 28 test cases passed** (`68,662` assertions) |
+| ASan + UBSan Suite | `./build-asan/iae_tests` | **28 / 28 test cases passed** (`68,662` assertions, `0` leaks, `0` UB/OOB) |
+| ThreadSanitizer (TSan) Suite | `setarch x86_64 -R ./build-tsan/iae_tests` | **28 / 28 test cases passed** (`68,662` assertions, **0 data races**) |
 | Live PipeWire TSan Run | `setarch x86_64 -R ./build-tsan/iae_demo --live --duration 0.6` | **0 data races in IAE** (only 1 expected uninstrumented system `libpulsecommon-16.1.so` warning) |
 | Audio Laboratory GUI Smoke Test | `DISPLAY=:0.0 ./build/iae_audio_lab --smoke-frames 12` | **Passed** (`exit 0`, X11 + OpenGL3 + Dear ImGui + live PipeWire audio) |
-| Offline Synthetic Demo WAV | `./build/iae_demo --offline-wav reports/demo_mix.wav --duration 14.0` | **Passed** (`14.0 s`, peak `-0.85 dBFS`, RMS `-14.65 dBFS`, clipped: **NO**, avg callback `689.4 us`, max `1397.4 us` / `5333.3 us` budget = `12.93%` CPU, `0` misses) |
-| Live PipeWire Hardware Demo | `./build/iae_demo --live --duration 1.0` | **Passed** (backend: `pipewire/pulse-simple`, `161` blocks, avg callback `947.0 us`, max `1461.5 us`, `17.76%` CPU, `0` misses, `0` underruns) |
+| Offline Synthetic Demo WAV | `./build/iae_demo --offline-wav reports/demo_mix.wav --duration 14.0` | **Passed** (`14.0 s`, peak `-0.91 dBFS`, RMS `-14.67 dBFS`, clipped: **NO**, avg callback `875.6 us`, max `1452.3 us` / `5333.3 us` budget = `16.42%` CPU, `0` misses) |
+| Live PipeWire Hardware Demo | `./build/iae_demo --live --duration 1.0` | **Passed** (backend: `pipewire/pulse-simple`, `161` blocks, avg callback `1085.1 us`, max `1319.7 us`, `20.34%` CPU, `0` misses, `0` underruns) |
 | Asset Factory (with FFTW3f 3.3.10) | `./build/iae_asset_factory --output-dir assets --report reports/asset_library_report.json` | **183 / 183 sound packages generated and QA-passed** (`0` failed) |
 | Independent Package Validator | `python3 tools/validation/validate_packages.py` | **183 / 183 packages verified** (SHA-256, WAV header, non-clipping peak, licenses, sidecars) |
 | Ironfield / IAF Interop Scan | `python3 tools/validation/scan_ironfield_interop.py` | **14 / 14 `ironfield` vehicles mapped**; **14 IAF packages scanned** with `14` audio-declaration tasks generated |
@@ -53,6 +53,17 @@
 | **IAE-R2-07** | Medium | Unterminated `AudioEvent::profile_id` / `tag_id` could OOB-read in `strstr` / `audio_event_to_json` | Enforced NUL-termination in `process_single_event_rt()`, `DialogueSystem`, and `strnlen` in `audio_event_to_json` (Test 24) |
 | **IAE-R2-08** | Medium | Parent `Vehicles` bus gain=`0` still sent vehicle sub-bus reverb energy; Save/Load omitted `listener.up` and custom acoustic zones | Scaled vehicle sub-bus reverb send by parent `Vehicles` gain (Test 23); persisted `listener.up` and `acoustics_.zones()` in Save/Load (Test 24) |
 
+### Round 3 Adversarial Audit (6 Additional Findings Resolved)
+
+| ID | Severity | Finding | Fix & Verification |
+|---|---|---|---|
+| **IAE-R3-01** | High | `AudioMixer::finalize_block()` never applied configured Master bus shelf EQ (`bus_low_l_/r_[Master]`, `bus_high_l_/r_[Master]`) | Applied Master low/high shelf EQ right before master compressor & limiter (Test 25) |
+| **IAE-R3-02** | High | `EnvironmentAudioEngine` double-clocked `wind_bpf_l_/r_` twice per sample inside `Forest` and `Snowfield` soundscapes, corrupting weather wind IIR state | Added dedicated `canopy_bpf_l_/r_` filters for Forest/Snowfield ambience; verified bit-identical weather wind across all soundscapes (Test 26) |
+| **IAE-R3-03** | High | `VehicleAudioVoice::reset()` did not clear its 5 biquad states on voice recycling, and envelope decays were hardcoded for 48 kHz | Added `.reset()` on all 5 vehicle biquads and converted smoothing/decay constants to sample-rate-invariant `exp(-inv_sr / tau)` |
+| **IAE-R3-04** | High | Stationary distant vehicles stayed silent when the camera flew over to them (`ListenerChanged`), and faded-out virtualized voices held physical slots indefinitely | Added O(1) `promoted_indices()` in `SourceVirtualizer`, auto-promoted vehicles on camera fly-over, and recycled physical slots after fade-out (Test 27) |
+| **IAE-R3-05** | Medium | `render_audio_block_rt()` snapped `cached_fade` to `1.0f` on promotion, bypassing `SourceVirtualizer`'s click-free fade-in ramp | Unified `slot.cached_fade = vs->fade_gain_01` for smooth click-free fades on both promotion and demotion |
+| **IAE-R3-06** | Medium | `evaluate_spatial()` could produce a degenerate basis when `listener.forward` and `listener.up` were parallel along `+Z` | Selected a guaranteed non-parallel orthogonal fallback vector when `|dot(fwd, up)| > 0.995` (Test 28) |
+
 ---
 
 ## 3. Large-Scale Source Virtualization Benchmarks (`48 kHz`, `256` frames = `5333.3 us` budget)
@@ -61,9 +72,9 @@ Measured via `./build/iae_bench --output reports/virtualization_benchmark.json`:
 
 | Logical Sources | Avg Callback (µs) | P95 (µs) | Max (µs) | Single-Core CPU % | Deadline Misses | Full Voices | Inter Voices | Active Clusters | Inactive Virtual | Master Peak (lin) |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **100** | 919.2 | 1234.3 | 2359.6 | 17.23% | 0 | 24 | 14 | 8 | 0 | 0.753 |
-| **1,000** | 908.9 | 987.2 | 2479.0 | 17.04% | 0 | 24 | 14 | 8 | 0 | 0.777 |
-| **10,000** | 1004.3 | 1092.6 | 1515.1 | 18.83% | 0 | 24 | 14 | 8 | 5,811 | 0.777 |
+| **100** | 859.2 | 934.6 | 957.4 | 16.11% | 0 | 24 | 14 | 8 | 0 | 0.531 |
+| **1,000** | 858.7 | 927.4 | 945.3 | 16.10% | 0 | 24 | 14 | 8 | 0 | 0.524 |
+| **10,000** | 941.2 | 1022.3 | 1040.4 | 17.65% | 0 | 24 | 14 | 8 | 5,811 | 0.524 |
 
 ---
 

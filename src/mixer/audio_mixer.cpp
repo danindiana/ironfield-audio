@@ -242,6 +242,9 @@ void AudioMixer::finalize_block(float* out_interleaved_stereo, uint32_t frames) 
 
   const BusConfig& master_cfg = bus_cfg_[static_cast<size_t>(BusId::Master)];
   const float master_gain = master_cfg.muted ? 0.0f : master_cfg.gain_linear;
+  const bool master_eq =
+      (std::fabs(master_cfg.low_shelf_db) > 0.05f || std::fabs(master_cfg.high_shelf_db) > 0.05f);
+  constexpr size_t kMasterIdx = static_cast<size_t>(BusId::Master);
 
   float pk_l = 0.0f, pk_r = 0.0f;
   double sq_l = 0.0, sq_r = 0.0;
@@ -276,6 +279,10 @@ void AudioMixer::finalize_block(float* out_interleaved_stereo, uint32_t frames) 
     r *= master_gain;
 
     // Master bus EQ, compressor, and brickwall lookahead limiter
+    if (master_eq) {
+      l = bus_high_l_[kMasterIdx].process(bus_low_l_[kMasterIdx].process(l));
+      r = bus_high_r_[kMasterIdx].process(bus_low_r_[kMasterIdx].process(r));
+    }
     master_comp_.process_stereo(l, r);
     limiter_.process_stereo(l, r);
 

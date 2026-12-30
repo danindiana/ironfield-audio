@@ -591,6 +591,33 @@ void AudioEngine::render_audio_block_rt(float* out_interleaved_stereo, uint32_t 
   // 4. Update large-scale source virtualizer (O(N) + O(K log K), O(1) lookup, zero RT allocs!)
   virtualizer_.update(listener_, dt_real);
 
+  // 4b. Auto-promote stationary/distant vehicles promoted by camera fly-over into physical slots
+  // Strictly O(1) via virtualizer_.promoted_indices() (at most 2 promotions per block)
+  {
+    uint32_t promotions = 0;
+    const auto& all_sources = virtualizer_.sources();
+    for (uint32_t idx : virtualizer_.promoted_indices()) {
+      if (promotions >= 2u) break;
+      if (idx >= all_sources.size()) continue;
+      const auto& vs = all_sources[idx];
+      if (!vs.active || vs.category != spatial::SourceCategory::Vehicle || !vs.profile_id[0]) {
+        continue;
+      }
+      if (!find_vehicle_voice(vs.entity_id)) {
+        auto* v = allocate_vehicle_voice(vs.entity_id, vs.profile_id, vs.position);
+        if (v) {
+          auto snap = v->snapshot();
+          snap.position = vs.position;
+          snap.velocity = vs.velocity;
+          snap.forward = vs.forward;
+          v->set_snapshot(snap);
+          if (!vs.engine_running) v->trigger_engine_stop();
+        }
+        ++promotions;
+      }
+    }
+  }
+
   // 5. Amortized proxy-mesh occlusion update
   const float manual_occ = manual_occ_override_.load(std::memory_order_relaxed);
   auto eval_occ = [&](const Vec3& pos) noexcept -> float {
@@ -606,21 +633,25 @@ void AudioEngine::render_audio_block_rt(float* out_interleaved_stereo, uint32_t 
   for (size_t i = 0; i < kMaxPhysicalVehicleVoices; ++i) {
     auto& slot = vehicle_slots_[i];
     if (!slot.voice.active()) continue;
-    ++active_veh;
 
     const bool is_focused = (slot.voice.entity_id() == listener_.focused_entity_id);
     const auto& snap = slot.voice.snapshot();
 
     slot.simplified_lod = false;
     slot.cached_fade = 1.0f;
-    if (auto* vs = virtualizer_.find_source(slot.voice.entity_id())) {
+    if (auto* vs = virtualizer_.find_source(slot.voice.entity_id(), spatial::SourceCategory::Vehicle)) {
+      slot.cached_fade = vs->fade_gain_01;  // Click-free smooth fade on BOTH promotion and demotion!
       if (vs->tier == spatial::VirtualizationTier::Intermediate) {
         slot.simplified_lod = true;
-      } else if (vs->tier == spatial::VirtualizationTier::InactiveVirtual ||
-                 vs->tier == spatial::VirtualizationTier::DistantClustered) {
-        slot.cached_fade = vs->fade_gain_01;
+      } else if ((vs->tier == spatial::VirtualizationTier::InactiveVirtual ||
+                  vs->tier == spatial::VirtualizationTier::DistantClustered) &&
+                 vs->fade_gain_01 <= 0.0005f && !is_focused) {
+        // Recycle physical DSP slot cleanly once fully faded out into virtualized tier
+        slot.voice.set_active(false);
+        continue;
       }
     }
+    ++active_veh;
 
     if (is_focused || (occ_budget > 0 && ((i + occlusion_rr_cursor_) % 4u == 0u))) {
       slot.cached_occlusion = (is_focused && persp.interior_blend_01 > 0.5f)

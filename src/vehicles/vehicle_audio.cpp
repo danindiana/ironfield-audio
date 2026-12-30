@@ -40,6 +40,12 @@ void VehicleAudioVoice::reset() noexcept {
   sample_cursor_idle_ = sample_cursor_load_ = 0.0;
   filter_update_counter_ = 0;
 
+  exhaust_lpf_.reset();
+  intake_bpf_.reset();
+  terrain_bpf_.reset();
+  hull_res_eq_.reset();
+  track_bpf_.reset();
+
   exhaust_lpf_.configure(dsp::BiquadFilter::Type::LowPass, sample_rate_,
                          profile_.exhaust_cutoff_hz, 0.85f);
   intake_bpf_.configure(dsp::BiquadFilter::Type::BandPass, sample_rate_, 1150.0f, 1.2f);
@@ -353,7 +359,7 @@ float VehicleAudioVoice::synth_locomotion_sample(bool simplified_lod,
   if (susp_bump_env_ > 0.001f) {
     const float creak = std::sin(susp_bump_env_ * 55.0f) * 0.35f + pink_.next() * 0.45f;
     sig += creak * susp_bump_env_ * profile_.suspension_creak_gain * 0.45f;
-    susp_bump_env_ *= 0.9982f;
+    susp_bump_env_ *= std::exp(-inv_sr_ / 0.0115f);
   }
 
   return sig * 0.55f;
@@ -399,14 +405,14 @@ float VehicleAudioVoice::synth_mechanical_sample(float interior_blend_01) noexce
   if (shift_env_ > 0.001f) {
     const float clunk = std::sin(shift_env_ * 95.0f) * 0.55f + rng_.next_bipolar() * 0.35f;
     sig += clunk * shift_env_ * profile_.shift_clunk_gain * 0.55f;
-    shift_env_ *= 0.9965f;
+    shift_env_ *= std::exp(-inv_sr_ / 0.0059f);
   }
 
   // 4. Mechanical traverse/elevation stop impact thud
   if (stop_thud_env_ > 0.001f) {
     const float thud = std::sin(stop_thud_env_ * 68.0f) * 0.70f + rng_.next_bipolar() * 0.30f;
     sig += thud * stop_thud_env_ * 0.58f;
-    stop_thud_env_ *= 0.9955f;
+    stop_thud_env_ *= std::exp(-inv_sr_ / 0.0046f);
   }
 
   // 5. Hatch / door metallic clank
@@ -415,7 +421,7 @@ float VehicleAudioVoice::synth_mechanical_sample(float interior_blend_01) noexce
                         std::sin(hatch_env_ * hatch_pitch_ * 1.13f) * 0.35f +
                         rng_.next_bipolar() * 0.20f;
     sig += clank * hatch_env_ * profile_.hatch_clank_gain * 0.55f;
-    hatch_env_ *= 0.9972f;
+    hatch_env_ *= std::exp(-inv_sr_ / 0.0074f);
   }
 
   // 6. Damaged chassis/equipment intermittent rattle
@@ -425,7 +431,7 @@ float VehicleAudioVoice::synth_mechanical_sample(float interior_blend_01) noexce
         std::max(damage_rattle_env_, target_.chassis_damage_01 * clampf(std::fabs(smooth_speed_) / 10.0f, 0.0f, 0.6f));
     const float rattle = (rng_.next_unipolar() > 0.96f) ? rng_.next_bipolar() : 0.0f;
     sig += rattle * rattle_amp * 0.38f;
-    damage_rattle_env_ *= 0.9985f;
+    damage_rattle_env_ *= std::exp(-inv_sr_ / 0.0138f);
   }
 
   // Interior listeners hear mechanical gearboxes & hatches more directly
@@ -435,14 +441,15 @@ float VehicleAudioVoice::synth_mechanical_sample(float interior_blend_01) noexce
 VehicleAudioChannels VehicleAudioVoice::render_sample(bool simplified_lod,
                                                       float interior_blend_01,
                                                       float doppler_pitch) noexcept {
-  // Smooth continuous state parameters
-  const float kSmoothFast = 0.0025f;
+  // Sample-rate-invariant parameter smoothing
+  const float kSmoothFast = 1.0f - std::exp(-inv_sr_ / 0.0083f);
+  const float kSmoothMed = 1.0f - std::exp(-inv_sr_ / 0.0042f);
   smooth_rpm_ += (clampf(target_.rpm, 200.0f, 7000.0f) - smooth_rpm_) * kSmoothFast;
   smooth_load_ += (clampf(target_.load_01, 0.0f, 1.0f) - smooth_load_) * kSmoothFast;
   smooth_speed_ += (sanitize_float(target_.speed_mps) - smooth_speed_) * kSmoothFast;
-  smooth_turret_spd_ += (sanitize_float(target_.turret_ang_speed) - smooth_turret_spd_) * 0.005f;
-  smooth_elev_spd_ += (sanitize_float(target_.elevation_ang_speed) - smooth_elev_spd_) * 0.005f;
-  smooth_doppler_ += (clampf(doppler_pitch, 0.55f, 1.85f) - smooth_doppler_) * 0.004f;
+  smooth_turret_spd_ += (sanitize_float(target_.turret_ang_speed) - smooth_turret_spd_) * kSmoothMed;
+  smooth_elev_spd_ += (sanitize_float(target_.elevation_ang_speed) - smooth_elev_spd_) * kSmoothMed;
+  smooth_doppler_ += (clampf(doppler_pitch, 0.55f, 1.85f) - smooth_doppler_) * kSmoothMed;
 
   // Smooth terrain material crossfade (~180 ms time constant)
   const size_t target_surf =
